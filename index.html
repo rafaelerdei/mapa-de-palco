@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mapa de Palco Online</title>
+<meta name="claude:search" content="Site e editor de mapas de palco em português. A pessoa arrasta instrumentos, microfones, retornos e praticáveis para um palco em 2D ou 3D, e a lista de canais, as saídas de monitor, o backline e o rider técnico se montam juntos, com exportação em PDF e imagem. Ferramenta da Casa do Roadie, com visual amarelo e preto. Também chamado de stage plot, input list, rider técnico, planta de palco.">
+<meta name="description" content="Crie mapas de palco em 2D e 3D, com lista de canais, saídas de monitor, backline e rider técnico em PDF.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffca06">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/favicon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-view="site" data-tab="palco" data-mode="2d" data-sheet="">
+
+<div id="site">
+  <nav class="top"><a class="logo" href="#inicio"><img src="img/logo-preto.png" width="1057" height="379" alt="Casa do Roadie"></a><div class="lk"><a href="#recursos">Recursos</a><a href="#modelos">Modelos</a><a href="#duvidas">Dúvidas</a></div><a class="cta" href="#editor">Abrir editor</a></nav>
+  <main>
+  <section class="hero" id="inicio">
+    <div class="say"><h1>Mapa de Palco Online</h1><p>Monte o palco da sua banda e saia com o mapa, a lista de canais e o rider em um PDF só.</p><div class="btns"><a class="cta" href="#editor">Criar meu mapa</a><a class="alt" href="#modelos">Ver modelos prontos</a></div></div>
+    <img src="img/palco-3d.png" width="1800" height="1024" alt="Palco em 3D com bateria em praticável, amplificadores, teclado, microfones e retornos">
+  </section>
+  
+
+  <section class="dark" id="recursos">
+    <div class="wrap">
+      <h2>Colocou no palco, entrou na lista</h2>
+      <p class="lead">A bateria já chega com os canais dela, o retorno já abre uma mandada. Se você tira o item do palco, as linhas dele saem junto. O número preto ao lado de cada item é o canal.</p>
+      <div class="split"><div class="paper" id="demo"></div><div class="paper list"><table><thead><tr><th>Canal</th><th>Fonte</th><th>Microfone</th></tr></thead><tbody id="demol"></tbody></table></div></div>
+      <dl class="feats">
+        <div><dt>Palco em 2D e 3D</dt><dd>Desenhe visto de cima, com medidas em metros, e gire a câmera para conferir alturas e visão do público.</dd></div>
+        <div><dt><span id="count">105</span> itens de palco</dt><dd>De bateria e amplificadores a zabumba, sanfona, cavaquinho e surdo, em escala, com os seus favoritos à mão.</dd></div>
+        <div><dt>Monitor e backline</dt><dd>Defina o que vai em cada mandada e quem leva cada equipamento: a banda ou o contratante.</dd></div>
+        <div><dt>PDF para a produção</dt><dd>Mapa, canais, saídas, backline e rider no mesmo arquivo. Também exporta imagem em alta.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="yel" id="modelos"><div class="wrap"><h2>Comece por um palco pronto</h2><p class="lead">Escolha o formato mais parecido com o seu show e ajuste o que for diferente.</p><div class="tpls" id="tpls"></div></div></section>
+
+  <section class="dark" id="duvidas"><div class="wrap faq"><h2>Dúvidas</h2><div>
+    <details open><summary>Onde ficam os meus mapas?</summary><p>No navegador que você usou, sem precisar de conta. Para levar a outro aparelho, exporte o arquivo do projeto e abra ele lá.</p></details>
+    <details><summary>Preciso instalar alguma coisa?</summary><p>Não. O editor abre no navegador do computador, do tablet e do celular.</p></details>
+    <details><summary>O que é direita e esquerda do palco?</summary><p>É a direita e a esquerda de quem está no palco olhando para o público. No desenho, com o público embaixo, a direita do palco fica do lado esquerdo da folha.</p></details>
+    <details><summary>Posso mudar os microfones sugeridos?</summary><p>Pode. Cada canal chega com uma sugestão comum de microfone e pedestal. Microfone, suporte, phantom, observação e ordem são editáveis.</p></details>
+  </div></div></section>
+  </main>
+  
+  <footer><div class="wrap"><img src="img/logo-branco.png" width="1057" height="379" alt="Casa do Roadie"><p>Mapa de Palco Online, uma ferramenta da Casa do Roadie.</p><a class="cta" href="#editor">Abrir editor</a></div></footer>
+</div>
+
+<div id="editor-app">
+  <header id="bar">
+    <a class="brand" href="#inicio" aria-label="Voltar ao site"><img src="img/icone.png" alt=""></a>
+    <div class="nm"><input id="pname" aria-label="Nome do mapa" maxlength="80"><small id="saved" role="status"></small></div>
+    <div id="sw"><button id="sw-p" data-tab="palco" aria-pressed="true">Palco</button><button id="sw-r" data-tab="rider" aria-pressed="false">Rider</button></div>
+    <button id="undo" aria-label="Desfazer" title="Desfazer (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3"/></svg></button>
+    <button id="redo" aria-label="Refazer" title="Refazer (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="m15 5 5 5-5 5M20 10H10a5 5 0 0 0 0 10h3"/></svg></button>
+    <button data-dlg="dproj">Projetos</button><button class="cta" data-dlg="dexp">Exportar</button>
+  </header>
+  <div id="tabs" role="tablist" aria-label="Partes do rider"><button role="tab" data-tab="rider">Dados e exigências</button><button role="tab" data-tab="canais">Canais</button><button role="tab" data-tab="saidas">Saídas</button><button role="tab" data-tab="backline">Backline</button></div>
+  <div id="work">
+    <aside id="libbox" aria-label="Biblioteca de itens"><input id="find" type="search" placeholder="Buscar item" aria-label="Buscar item"><div id="lib"></div></aside>
+    <div id="canvas">
+      <svg id="stage" aria-label="Palco visto de cima"><g id="layer"></g><g id="over"></g></svg><div id="v3d"></div>
+      <div class="float tl"><button id="m2" aria-pressed="true">2D</button><button id="m3" aria-pressed="false">3D</button></div>
+      <div class="float tr"><button id="zout" aria-label="Afastar">−</button><button id="zfit">Ajustar</button><button id="zin" aria-label="Aproximar">+</button></div>
+      <div id="cubebox"><div id="cube"><div class="cu"><button data-face="frente">Frente</button><button data-face="fundo">Fundo</button><button data-face="direita">Lado</button><button data-face="esquerda">Lado</button><button data-face="topo">Topo</button></div></div><button id="persp">Perspectiva</button></div>
+      <div id="empty" hidden><b>Arraste instrumentos para cá</b><span>Escolha uma categoria na biblioteca e puxe o item para o palco.</span></div>
+      <div id="pop" hidden></div>
+      <div class="mob"><button data-sheet="lib" class="cta">Adicionar item</button><button data-sheet="side">Listas e ajustes</button></div>
+    </div>
+    <aside id="side" aria-label="Listas e ajustes" data-on="ch"><div class="st" role="tablist"><button role="tab" data-side="ch">Canais</button><button role="tab" data-side="out">Saídas</button><button role="tab" data-side="bl">Backline</button><button role="tab" data-side="props">Ajustes</button></div><div id="sch"></div><div id="sout"></div><div id="sbl"></div><div id="props"></div></aside>
+  </div>
+  <div id="pages"><section id="canais"></section><section id="saidas"></section><section id="backline"></section><section id="rider"></section></div>
+</div>
+
+<dialog id="dexp" aria-labelledby="t1"><header><h2 id="t1">Exportar</h2><button data-close aria-label="Fechar">×</button></header><div class="exp"><button data-exp="pdf"><b>PDF completo</b><span>Mapa, canais, saídas, backline e rider, em A4</span></button><button data-exp="png"><b>Imagem do mapa</b><span>PNG em alta, visto de cima</span></button><button data-exp="png3"><b>Imagem 3D</b><span>PNG no ângulo atual da câmera</span></button><button data-exp="json"><b>Arquivo do projeto</b><span>Para guardar ou continuar em outro aparelho</span></button></div></dialog>
+<dialog id="dproj" aria-labelledby="t2"><header><h2 id="t2">Projetos</h2><button data-close aria-label="Fechar">×</button></header><div class="btns"><button class="cta" data-dlg="dnew">Novo mapa</button><label class="file" for="imp">Abrir arquivo<input type="file" id="imp" accept=".json,application/json"></label></div><ul id="plist"></ul></dialog>
+<dialog id="dnew" class="wide" aria-labelledby="t3"><header><h2 id="t3">Novo mapa</h2><button data-close aria-label="Fechar">×</button></header><div class="tpls" id="dtpls"></div></dialog>
+<datalist id="mics"></datalist><datalist id="sts"></datalist>
+<div id="ghost" hidden></div><div id="toast" role="status"></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="js/brand.js"></script>
+<script src="js/items.js"></script>
+<script src="js/view3d.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
