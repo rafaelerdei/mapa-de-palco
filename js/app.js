@@ -41,7 +41,7 @@ function link(P, i) {
 function unlink(P, ids) { const no = q => !ids.includes(q.item); P.items = P.items.filter(i => !ids.includes(i.id)); P.ch = P.ch.filter(no); P.out = P.out.filter(no); }
 
 /* ---------- armazenamento ---------- */
-const KEY = 'mapa-de-palco-online'; let store = { cur: null, list: {} }, P = null, canStore = true;
+const KEY = 'mapa-de-palco-online'; let store = { cur: null, list: {}, meta: {}, dels: [] }, P = null, canStore = true;
 const okProject = q => q && Array.isArray(q.items) && q.stage && isFinite(q.stage.w) && isFinite(q.stage.d);
 function clean(q) { // aceita apenas dados conhecidos (arquivos importados, versões antigas)
   const base = newProject(null, String(q.name || 'Mapa importado')), str = v => String(v ?? '').slice(0, 2000);
@@ -56,20 +56,23 @@ function clean(q) { // aceita apenas dados conhecidos (arquivos importados, vers
   INFO.forEach(f => base.info[f[0]] = str(q.info && q.info[f[0]])); RIDER.forEach(f => { if (q.rider && q.rider[f[0]] != null) base.rider[f[0]] = str(q.rider[f[0]]); });
   return base;
 }
+let key = KEY; const novoStore = () => ({ cur: null, list: {}, meta: {}, dels: [] }); // meta: revisão de cada mapa na conta e se há mudança por enviar
 function load() {
-  try { const q = JSON.parse(localStorage.getItem(KEY)); if (q && q.list) for (const k in q.list) if (okProject(q.list[k])) { const c2 = clean(q.list[k]); store.list[c2.id] = c2; } if (q) store.cur = q.cur; } catch (e) { }
-  P = store.list[store.cur] || Object.values(store.list)[0];
-  if (!P) { P = newProject(TEMPLATES[0]); store.list[P.id] = P; }
+  try { const q = JSON.parse(localStorage.getItem(key)); if (q && q.list) for (const k in q.list) if (okProject(q.list[k])) { const c2 = clean(q.list[k]); store.list[c2.id] = c2; const w = q.meta && q.meta[c2.id]; if (w) store.meta[c2.id] = { rev: +w.rev || 0, dirty: +w.dirty || 0 }; } if (q) { store.cur = q.cur; if (Array.isArray(q.dels)) store.dels = q.dels.filter(k => typeof k === 'string'); } } catch (e) { }
+  P = store.list[store.cur] || recente();
+  if (!P) { P = newProject(TEMPLATES[0]); if (!Conta.on) store.list[P.id] = P; }
   store.cur = P.id;
 }
-function save() { P.at = Date.now(); store.list[P.id] = P; store.cur = P.id; try { localStorage.setItem(KEY, JSON.stringify(store)); canStore = true; } catch (e) { canStore = false; } $('#saved').textContent = canStore ? 'Salvo neste navegador' : 'Não salvo: baixe o arquivo do projeto'; }
+const recente = () => Object.values(store.list).sort((a, z) => z.at - a.at)[0];
+function grava() { try { localStorage.setItem(key, JSON.stringify(store)); canStore = true; } catch (e) { canStore = false; } $('#saved').textContent = Conta.user ? Conta.estado : canStore ? 'Salvo neste navegador' : 'Não salvo: baixe o arquivo do projeto'; }
+function save() { P.at = Date.now(); store.list[P.id] = P; store.cur = P.id; grava(); }
 
 /* ---------- histórico ---------- */
 let undo = [], redo = [], snap = '';
 const pack = () => JSON.stringify(P);
-function commit(skipLists) { const now = pack(); if (strip(now) !== strip(snap)) { undo.push(snap); if (undo.length > 80) undo.shift(); redo = []; } save(); snap = pack(); paint(skipLists); }
+function commit(skipLists) { const now = pack(); if (strip(now) !== strip(snap)) { undo.push(snap); if (undo.length > 80) undo.shift(); redo = []; save(); snap = pack(); Conta.touch(P.id); } paint(skipLists); }
 const strip = q => q.replace(/"at":\d+/, '');
-function travel(a, z) { if (!a.length) return; z.push(pack()); P = JSON.parse(a.pop()); snap = pack(); save(); snap = pack(); sel = sel.filter(i => P.items.some(q => q.id === i)); paint(); }
+function travel(a, z) { if (!a.length) return; z.push(pack()); P = JSON.parse(a.pop()); save(); snap = pack(); Conta.touch(P.id); sel = sel.filter(i => P.items.some(q => q.id === i)); paint(); }
 
 /* ---------- desenho 2D ---------- */
 let sel = [], view = { x: 0, y: 0, k: 1 }, mode = '2d', tab = 'palco', opt = { names: true, tags: true, grid: true, snap: true, fav: ['bateria', 'baixo', 'teclado', 'guitarra', 'micgirafa', 'retorno'] };
@@ -361,7 +364,7 @@ const EXP = {
 $('#dexp').addEventListener('click', async e => { const q = e.target.closest('[data-exp]'); if (!q) return; $('#dexp').close(); toast('Preparando arquivo…'); try { await EXP[q.dataset.exp](); } catch (x) { console.error(x); toast('Não foi possível gerar o arquivo. Tente de novo.'); } });
 
 /* ---------- projetos ---------- */
-function open(Q, isNew) { if (P) store.list[P.id] = P; P = Q; undo = []; redo = []; sel = []; save(); snap = pack(); paint(); go('editor'); setTab('palco'); fit(); if (isNew) toast('Mapa criado: ' + P.name); }
+function open(Q, isNew, imp) { P = Q; undo = []; redo = []; sel = []; save(); snap = pack(); if (isNew || imp) Conta.touch(P.id); paint(); go('editor'); setTab('palco'); fit(); if (isNew) toast('Mapa criado: ' + P.name); }
 let arm = null;
 function projects() {
   $('#plist').innerHTML = Object.values(store.list).sort((a, z) => z.at - a.at).map(q => `<li><button data-open="${q.id}"><span class="th">${thumb(q, { names: false })}</span><b>${esc(q.name)}</b><small>${q.id === P.id ? 'Aberto agora' : new Date(q.at).toLocaleDateString('pt-BR')}</small></button><button data-pdel="${q.id}" class="bad">${arm === q.id ? 'Confirmar exclusão' : 'Excluir'}</button></li>`).join('');
@@ -369,17 +372,18 @@ function projects() {
 $('#dproj').addEventListener('click', e => {
   const q = e.target.closest('button'); if (!q) return; const D = q.dataset;
   if (D.open) { $('#dproj').close(); open(store.list[D.open]); }
-  if (D.pdel) { if (arm !== D.pdel) { arm = D.pdel; projects(); $(`[data-pdel="${arm}"]`).focus(); return; } arm = null; delete store.list[D.pdel]; if (D.pdel === P.id) { P = Object.values(store.list)[0] || newProject(null); sel = []; undo = []; redo = []; } save(); snap = pack(); paint(); fit(); projects(); }
+  if (D.pdel) { if (arm !== D.pdel) { arm = D.pdel; projects(); $(`[data-pdel="${arm}"]`).focus(); return; } arm = null; delete store.list[D.pdel]; Conta.apagou(D.pdel); if (D.pdel === P.id) { P = recente() || newProject(null); store.cur = P.id; sel = []; undo = []; redo = []; } grava(); snap = pack(); paint(); fit(); projects(); }
 });
 const tplCards = () => TEMPLATES.map((T, k) => `<button class="tpl" data-tpl="${k}">${thumb(newProject(T), { names: false })}<b>${T.n}</b><span>${T.d}</span></button>`).join('') + `<button class="tpl" data-tpl="">${thumb(newProject(null))}<b>Palco vazio</b><span>8 por 6 metros, para montar do zero</span></button>`;
 document.addEventListener('click', e => {
   const q = e.target.closest('[data-tpl],[data-dlg],[data-close],[data-tab],[data-sheet]'); if (!q) return; const D = q.dataset;
+  if (D.tpl != null && Conta.on && !Conta.user) { quer = { tpl: D.tpl }; go('editor'); return; }
   if (D.tpl != null) { $$('dialog[open]').forEach(d => d.close()); open(newProject(D.tpl === '' ? null : TEMPLATES[D.tpl]), 1); }
   if (D.dlg) { if (D.dlg === 'dproj') { arm = null; projects(); } $(D.dlg === 'dnew' ? '#dnew' : '#' + D.dlg).showModal(); }
   if (D.close != null) q.closest('dialog').close(); if (D.tab) setTab(D.tab); if (D.sheet) sheet(document.body.dataset.sheet === D.sheet ? '' : D.sheet);
 });
 $$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
-$('#imp').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const q = JSON.parse(await f.text()); if (!okProject(q)) throw 0; const c2 = clean(q); if (store.list[c2.id]) c2.id = uid(); $$('dialog[open]').forEach(d => d.close()); open(c2); toast('Projeto aberto: ' + c2.name); } catch (x) { toast('Este arquivo não é um projeto do Mapa de Palco Online.'); $('#dproj').close(); } });
+$('#imp').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const q = JSON.parse(await f.text()); if (!okProject(q)) throw 0; const c2 = clean(q); if (store.list[c2.id]) c2.id = uid(); $$('dialog[open]').forEach(d => d.close()); open(c2, 0, 1); toast('Projeto aberto: ' + c2.name); } catch (x) { toast('Este arquivo não é um projeto do Mapa de Palco Online.'); $('#dproj').close(); } });
 $('#pname').addEventListener('change', e => { P.name = e.target.value.trim() || 'Mapa sem nome'; e.target.value = P.name; commit(true); });
 $('#undo').onclick = () => travel(undo, redo); $('#redo').onclick = () => travel(redo, undo);
 $('#zin').onclick = () => zoom(1.2); $('#zout').onclick = () => zoom(1 / 1.2); $('#zfit').onclick = fit; $('#find').addEventListener('input', lib);
@@ -394,8 +398,37 @@ let o3 = null;
 function start3d() { const r = View3D.init($('#v3d'), { view(th, ph) { $('#cube .cu').style.transform = `rotateX(${ph * 180 / Math.PI - 90}deg) rotateY(${-th * 180 / Math.PI}deg)`; pop(); }, select(id, sh) { o3 = null; select(!id ? [] : sh ? (sel.includes(id) ? sel : [...sel, id]) : sel.includes(id) ? sel : [id]); }, drag(dx, dy) { moving = true; o3 ??= live().map(i => ({ i, x: i.x, y: i.y })); const st = opt.snap ? 10 : 1; o3.forEach(q => { q.i.x = Math.round((q.x + dx) / st) * st; q.i.y = Math.round((q.y + dy) / st) * st; }); View3D.build(P, sel, opt.names); }, drop() { moving = false; if (o3) { o3 = null; commit(true); } } }); if (!r) toast('Este navegador não abre a vista 3D. O mapa 2D funciona normalmente.'); return r; }
 function setMode(v) { if (v === '3d' && !start3d()) return; mode = v; document.body.dataset.mode = v; $('#m2').setAttribute('aria-pressed', v === '2d'); $('#m3').setAttribute('aria-pressed', v === '3d'); drawStage(); if (v === '3d') { View3D.size(); View3D.fit(P); } }
 $('#m2').onclick = () => setMode('2d'); $('#m3').onclick = () => setMode('3d');
-function route() { const h = location.hash.slice(1), ed = h === 'editor', was = document.body.dataset.view; document.body.dataset.view = ed ? 'editor' : 'site'; if (ed && was !== 'editor') { scrollTo(0, 0); fit(); if (mode === '3d') View3D.size(); } else if (!ed && was === 'editor') { document.getElementById(h)?.scrollIntoView(); } }
-function go(h) { if (location.hash !== '#' + h) location.hash = h; document.body.dataset.view = h === 'editor' ? 'editor' : 'site'; }
+let quer = null; // o que a pessoa ia fazer quando pedimos para entrar na conta
+function route() {
+  const h = location.hash.slice(1), was = document.body.dataset.view; let v = null, ed = h === 'editor';
+  if (ed && Conta.on && !Conta.user) { quer ??= {}; if (Conta.known) { history.replaceState(null, '', Conta.jaEntrou() ? '#entrar' : '#cadastro'); return route(); } v = 'espera'; } else if (!ed) v = Conta.tela(h);
+  document.body.dataset.view = v ? 'conta' : ed ? 'editor' : 'site'; if (v) return Conta.desenha(v);
+  if (ed && was !== 'editor') { scrollTo(0, 0); fit(); if (mode === '3d') View3D.size(); } else if (!ed && was !== 'site') { const el = document.getElementById(h); el && $('#site').contains(el) ? el.scrollIntoView() : scrollTo(0, 0); }
+}
+function go(h) { if (location.hash !== '#' + h) location.hash = h; route(); }
+
+/* ---------- ligação com a conta ---------- */
+function troca(Q) { P = Q; store.cur = P.id; undo = []; redo = []; sel = []; snap = pack(); paint(); }
+const ganchos = {
+  store: () => store, grava, toast, go, rota: route, status(t) { $('#saved').textContent = t; },
+  // Abre o armazenamento da pessoa. Mapas feitos antes do login neste navegador passam para a conta.
+  carrega(id) {
+    let antes = {}; try { antes = (JSON.parse(localStorage.getItem(KEY)) || {}).list || {}; } catch (e) { }
+    store = novoStore(); key = KEY + '-' + id; load(); const vazio = !Object.keys(store.list).length;
+    for (const k in antes) if (okProject(antes[k])) { const c2 = clean(antes[k]); if (!store.list[c2.id]) { store.list[c2.id] = c2; store.meta[c2.id] = { rev: 0, dirty: 1 }; } }
+    if (!store.list[P.id] && recente()) P = recente(); grava(); if (canStore) try { localStorage.removeItem(KEY); } catch (e) { }
+    troca(P); return vazio;
+  },
+  entrou(confirmou) {
+    const q = quer, h = location.hash.slice(1); quer = null; if (q && q.tpl != null) return open(newProject(q.tpl === '' ? null : TEMPLATES[q.tpl]), 1);
+    if (q || confirmou || ['entrar', 'cadastro', 'recuperar', 'editor'].includes(h)) { go('editor'); if (!Object.keys(store.list).length) $('#dnew').showModal(); } else route();
+  },
+  recebe(id, d) { if (!okProject(d)) return false; const c2 = clean(d); c2.id = id; store.list[id] = c2; return true; },
+  mudou(ids) { if (ids.includes(P.id) || !store.list[P.id]) troca(store.list[P.id] || recente() || newProject(TEMPLATES[0])); if ($('#dproj').open) projects(); },
+  conflito(id, d) { const c2 = clone(store.list[id]); c2.id = uid(); c2.name += ' (cópia deste aparelho)'; store.list[c2.id] = c2; store.meta[c2.id] = { rev: 0, dirty: 1 }; this.recebe(id, d); if (P.id === id) troca(c2); toast('Este mapa mudou em outro aparelho. Guardamos as duas versões.'); },
+  limpar(id) { try { localStorage.removeItem(KEY + '-' + id); } catch (e) { } },
+  saiu() { $$('dialog[open]').forEach(d => d.close()); store = novoStore(); key = KEY; quer = null; troca(newProject(TEMPLATES[0])); go('inicio'); },
+};
 addEventListener('hashchange', route);
 const ro = new ResizeObserver(() => { if (document.body.dataset.view === 'editor' && tab === 'palco') fit(); }); ro.observe(svg);
 
@@ -406,7 +439,7 @@ function start(D) {
   if (!Array.isArray(opt.fav)) opt.fav = []; snap = pack(); setSide('ch'); lib(); $('#tpls').innerHTML = $('#dtpls').innerHTML = tplCards();
   $('#mics').innerHTML = MICS.map(v => `<option value="${v}">`).join(''); $('#sts').innerHTML = STS.map(v => `<option value="${v}">`).join('');
   const X = newProject(TEMPLATES[1]); $('#demo').innerHTML = thumb(X, { tags: true }); $('#demol').innerHTML = X.ch.map((c2, k) => `<tr><td class="no">${k + 1}</td><td>${esc(c2.n)}</td><td>${esc(c2.mic)}</td></tr>`).join('');
-  $('#count').textContent = Object.keys(ITEMS).length; setTab('palco'); route(); paint(); $('#saved').textContent = 'Salvo neste navegador';
+  $('#count').textContent = Object.keys(ITEMS).length; setTab('palco'); route(); paint(); document.body.classList.toggle('com-conta', Conta.on); $('#saved').textContent = Conta.on ? '' : 'Salvo neste navegador'; Conta.init(ganchos);
 }
 window.claude?.hot?.snapshot?.(() => ({ P }));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);

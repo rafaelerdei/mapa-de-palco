@@ -14,7 +14,7 @@
 <body data-view="site" data-tab="palco" data-mode="2d" data-sheet="">
 
 <div id="site">
-  <nav class="top"><a class="logo" href="#inicio"><img src="img/logo-preto.png" width="1057" height="379" alt="Casa do Roadie"></a><div class="lk"><a href="#recursos">Recursos</a><a href="#modelos">Modelos</a><a href="#duvidas">Dúvidas</a></div><a class="cta" href="#editor">Abrir editor</a></nav>
+  <nav class="top"><a class="logo" href="#inicio"><img src="img/logo-preto.png" width="1057" height="379" alt="Casa do Roadie"></a><div class="lk"><a href="#recursos">Recursos</a><a href="#modelos">Modelos</a><a href="#duvidas">Dúvidas</a></div><a class="ent so-conta" href="#entrar"><span class="so-fora">Entrar</span><span class="so-dentro">Minha conta</span></a><a class="cta" href="#editor">Abrir editor</a></nav>
   <main>
   <section class="hero" id="inicio">
     <div class="say"><h1>Mapa de Palco Online</h1><p>Monte o palco da sua banda e saia com o mapa, a lista de canais e o rider em um PDF só.</p><div class="btns"><a class="cta" href="#editor">Criar meu mapa</a><a class="alt" href="#modelos">Ver modelos prontos</a></div></div>
@@ -39,15 +39,17 @@
   <section class="yel" id="modelos"><div class="wrap"><h2>Comece por um palco pronto</h2><p class="lead">Escolha o formato mais parecido com o seu show e ajuste o que for diferente.</p><div class="tpls" id="tpls"></div></div></section>
 
   <section class="dark" id="duvidas"><div class="wrap faq"><h2>Dúvidas</h2><div>
-    <details open><summary>Onde ficam os meus mapas?</summary><p>No navegador que você usou, sem precisar de conta. Para levar a outro aparelho, exporte o arquivo do projeto e abra ele lá.</p></details>
+    <details open><summary>Onde ficam os meus mapas?</summary><p class="so-local">No navegador que você usou, sem precisar de conta. Para levar a outro aparelho, exporte o arquivo do projeto e abra ele lá.</p><p class="so-conta">Na sua conta, que é grátis. Entre com o mesmo e-mail em qualquer navegador e todos os seus mapas estarão lá.</p></details>
     <details><summary>Preciso instalar alguma coisa?</summary><p>Não. O editor abre no navegador do computador, do tablet e do celular.</p></details>
     <details><summary>O que é direita e esquerda do palco?</summary><p>É a direita e a esquerda de quem está no palco olhando para o público. No desenho, com o público embaixo, a direita do palco fica do lado esquerdo da folha.</p></details>
     <details><summary>Posso mudar os microfones sugeridos?</summary><p>Pode. Cada canal chega com uma sugestão comum de microfone e pedestal. Microfone, suporte, phantom, observação e ordem são editáveis.</p></details>
   </div></div></section>
   </main>
   
-  <footer><div class="wrap"><img src="img/logo-branco.png" width="1057" height="379" alt="Casa do Roadie"><p>Mapa de Palco Online, uma ferramenta da Casa do Roadie.</p><a class="cta" href="#editor">Abrir editor</a></div></footer>
+  <footer><div class="wrap"><img src="img/logo-branco.png" width="1057" height="379" alt="Casa do Roadie"><p>Mapa de Palco Online, uma ferramenta da Casa do Roadie. <a class="so-conta" href="#privacidade">Privacidade</a></p><a class="cta" href="#editor">Abrir editor</a></div></footer>
 </div>
+
+<div id="conta"><header class="top"><a class="logo" href="#inicio"><img src="img/logo-preto.png" width="1057" height="379" alt="Casa do Roadie"></a><a class="cta" href="#inicio">Voltar ao site</a></header><div class="cg"><div class="cimg" aria-hidden="true"><img src="img/palco-3d.png" alt=""></div><main id="cbox"></main></div></div>
 
 <div id="editor-app">
   <header id="bar">
@@ -56,7 +58,7 @@
     <div id="sw"><button id="sw-p" data-tab="palco" aria-pressed="true">Palco</button><button id="sw-r" data-tab="rider" aria-pressed="false">Rider</button></div>
     <button id="undo" aria-label="Desfazer" title="Desfazer (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3"/></svg></button>
     <button id="redo" aria-label="Refazer" title="Refazer (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="m15 5 5 5-5 5M20 10H10a5 5 0 0 0 0 10h3"/></svg></button>
-    <button data-dlg="dproj">Projetos</button><button class="cta" data-dlg="dexp">Exportar</button>
+    <a class="uini so-conta" href="#conta" aria-label="Minha conta" title="Minha conta"><span id="uini"></span></a><button data-dlg="dproj">Projetos</button><button class="cta" data-dlg="dexp">Exportar</button>
   </header>
   <div id="tabs" role="tablist" aria-label="Partes do rider"><button role="tab" data-tab="rider">Dados e exigências</button><button role="tab" data-tab="canais">Canais</button><button role="tab" data-tab="saidas">Saídas</button><button role="tab" data-tab="backline">Backline</button></div>
   <div id="work">
@@ -76,16 +78,19 @@
 </div>
 
 <dialog id="dexp" aria-labelledby="t1"><header><h2 id="t1">Exportar</h2><button data-close aria-label="Fechar">×</button></header><div class="exp"><button data-exp="pdf"><b>PDF completo</b><span>Mapa, canais, saídas, backline e rider, em A4</span></button><button data-exp="png"><b>Imagem do mapa</b><span>PNG em alta, visto de cima</span></button><button data-exp="png3"><b>Imagem 3D</b><span>PNG no ângulo atual da câmera</span></button><button data-exp="json"><b>Arquivo do projeto</b><span>Para guardar ou continuar em outro aparelho</span></button></div></dialog>
-<dialog id="dproj" aria-labelledby="t2"><header><h2 id="t2">Projetos</h2><button data-close aria-label="Fechar">×</button></header><div class="btns"><button class="cta" data-dlg="dnew">Novo mapa</button><label class="file" for="imp">Abrir arquivo<input type="file" id="imp" accept=".json,application/json"></label></div><ul id="plist"></ul></dialog>
+<dialog id="dproj" aria-labelledby="t2"><header><h2 id="t2">Projetos</h2><button data-close aria-label="Fechar">×</button></header><div class="btns"><button class="cta" data-dlg="dnew">Novo mapa</button><label class="file" for="imp">Abrir arquivo<input type="file" id="imp" accept=".json,application/json"></label><a class="alt2 so-conta" href="#conta" data-close>Minha conta</a></div><ul id="plist"></ul></dialog>
 <dialog id="dnew" class="wide" aria-labelledby="t3"><header><h2 id="t3">Novo mapa</h2><button data-close aria-label="Fechar">×</button></header><div class="tpls" id="dtpls"></div></dialog>
 <datalist id="mics"></datalist><datalist id="sts"></datalist>
 <div id="ghost" hidden></div><div id="toast" role="status"></div>
 
+<script src="js/config.js"></script>
+<script src="vendor/supabase.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/jspdf.umd.min.js"></script>
 <script src="js/brand.js"></script>
 <script src="js/items.js"></script>
 <script src="js/view3d.js"></script>
+<script src="js/conta.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
