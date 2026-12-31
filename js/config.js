@@ -5,5 +5,5 @@
 window.MPO_CONFIG = {
   url: 'https://bzjltvupfzqmzamvsdhl.supabase.co',      // Project URL, ex.: https://abcdefgh.supabase.co
   chave: 'sb_publishable_LQ_VReBCBSHHbtrIDslYtw_piSN8PRO',    // Publishable key, ex.: sb_publishable_...
-  contato: '',  // E-mail da Casa do Roadie para pedidos sobre dados pessoais, mostrado na página de privacidade
+  contato: 'mapadepalco@casadoroadie.com.br',  // E-mail da Casa do Roadie para pedidos sobre dados pessoais, mostrado na página de privacidade
 };
