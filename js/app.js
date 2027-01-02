@@ -441,6 +441,13 @@ $('#dproj').addEventListener('click', e => {
   if (D.open) { $('#dproj').close(); open(store.list[D.open]); }
   if (D.pdel) { if (arm !== D.pdel) { arm = D.pdel; projects(); $(`[data-pdel="${arm}"]`).focus(); return; } arm = null; delete store.list[D.pdel]; Conta.apagou(D.pdel); if (D.pdel === P.id) { P = recente() || newProject(null); store.cur = P.id; sel = []; undo = []; redo = []; } grava(); snap = pack(); paint(); fit(); projects(); }
 });
+// Na página da conta: um cartão para cada mapa, do mais novo para o mais antigo
+const cartoes = () => Object.values(store.list).sort((a, z) => z.at - a.at).map(q => `<button type="button" class="tpl" data-abre="${q.id}"><span class="mini">${thumb(q, { names: false })}</span><b>${esc(q.name)}</b><span>Mudou em ${new Date(q.at).toLocaleDateString('pt-BR')}</span></button>`).join('');
+$('#cbox').addEventListener('click', e => { const q = e.target.closest('[data-abre]'); if (q && store.list[q.dataset.abre]) { const M = store.list[q.dataset.abre]; M === P ? go('editor') : abre(M); } });
+// Abre um mapa sem marcar como alterado
+function abre(Q) { P = Q; store.cur = Q.id; undo = []; redo = []; sel = []; grava(); snap = pack(); paint(); go('editor'); setTab('palco'); fit(); }
+// Capa do site para quem já entrou
+function capa() { const u = Conta.user && recente(), a = $('#continua'); a.textContent = u ? 'Continuar: ' + u.name : Conta.user ? 'Criar meu primeiro mapa' : 'Abrir meus mapas'; a.href = Conta.user && !u ? '#modelos' : '#editor'; }
 // Desenho dos modelos só quando aparece na tela
 const mini = k => { const S = k === '' ? { w: 8, dp: 6 } : TEMPLATES[k]; return `<span class="mini" data-mini="${k}" style="aspect-ratio:${S.w * 100 + 120}/${S.dp * 100 + 180}"></span>`; };
 const desenhaMini = e => { const k = e.dataset.mini; if (k == null) return; delete e.dataset.mini; e.innerHTML = k === 'demo' ? thumb(newProject(TEMPLATES[1]), { tags: true }) : thumb(newProject(k === '' ? null : TEMPLATES[k]), { names: false }); e.style.aspectRatio = ''; };
@@ -474,7 +481,7 @@ let quer = null; // o que a pessoa ia fazer quando pedimos para entrar na conta
 function route() {
   const h = location.hash.slice(1), was = document.body.dataset.view; let v = null, ed = h === 'editor';
   if (ed && Conta.on && !Conta.user) { quer ??= {}; if (Conta.known) { history.replaceState(null, '', Conta.jaEntrou() ? '#entrar' : '#cadastro'); return route(); } v = 'espera'; } else if (!ed) v = Conta.tela(h);
-  document.body.dataset.view = v ? 'conta' : ed ? 'editor' : 'site'; if (v || !ed) $$('dialog[open]').forEach(d => d.close()); if (v) return Conta.desenha(v);
+  capa(); document.body.dataset.view = v ? 'conta' : ed ? 'editor' : 'site'; if (v || !ed) $$('dialog[open]').forEach(d => d.close()); if (v) return Conta.desenha(v);
   if (ed && was !== 'editor') { scrollTo(0, 0); fit(); if (mode === '3d') View3D.size(); } else if (!ed && was !== 'site') { const el = document.getElementById(h); el && $('#site').contains(el) ? el.scrollIntoView() : scrollTo(0, 0); }
 }
 function go(h) { if (location.hash !== '#' + h) location.hash = h; route(); }
@@ -482,7 +489,7 @@ function go(h) { if (location.hash !== '#' + h) location.hash = h; route(); }
 /* ---------- ligação com a conta ---------- */
 function troca(Q) { P = Q; store.cur = P.id; undo = []; redo = []; sel = []; snap = pack(); paint(); }
 const ganchos = {
-  store: () => store, grava, toast, go, rota: route, status(t) { $('#saved').textContent = t; },
+  quantos: () => Object.keys(store.list).length, cartoes, store: () => store, grava, toast, go, rota: route, status(t) { $('#saved').textContent = t; },
   // Abre o armazenamento da pessoa. Mapas feitos antes do login neste navegador passam para a conta.
   carrega(id) {
     let antes = {}; try { antes = (JSON.parse(localStorage.getItem(KEY)) || {}).list || {}; } catch (e) { }
@@ -493,10 +500,12 @@ const ganchos = {
   },
   entrou() {
     const q = quer, h = location.hash.slice(1); quer = null; if (q && q.tpl != null) return open(newProject(q.tpl === '' ? null : TEMPLATES[q.tpl]), 1);
-    if (q || ['entrar', 'cadastro', 'recuperar', 'codigo', 'nova-senha', 'editor'].includes(h)) { go('editor'); if (!Object.keys(store.list).length) $('#dnew').showModal(); } else route();
+    const tem = Object.keys(store.list).length;
+    if (!q && tem && ['entrar', 'cadastro', 'recuperar', 'codigo', 'nova-senha'].includes(h)) go('conta');
+    else if (q || ['entrar', 'cadastro', 'recuperar', 'codigo', 'nova-senha', 'editor'].includes(h)) { go('editor'); if (!tem) $('#dnew').showModal(); } else route();
   },
   recebe(id, d) { if (!okProject(d)) return false; const c2 = clean(d); c2.id = id; store.list[id] = c2; return true; },
-  mudou(ids) { if (ids.includes(P.id) || !store.list[P.id]) troca(store.list[P.id] || recente() || newProject(TEMPLATES[0])); if ($('#dproj').open) projects(); },
+  mudou(ids) { if (ids.includes(P.id) || !store.list[P.id]) troca(store.list[P.id] || recente() || newProject(TEMPLATES[0])); if ($('#dproj').open) projects(); capa(); if (Conta.shown === 'conta') Conta.desenha('conta', 1); },
   conflito(id, d) { const c2 = clone(store.list[id]); c2.id = uid(); c2.name += ' (cópia deste aparelho)'; store.list[c2.id] = c2; store.meta[c2.id] = { rev: 0, dirty: 1 }; this.recebe(id, d); if (P.id === id) troca(c2); toast('Este mapa mudou em outro aparelho. Guardamos as duas versões.'); },
   limpar(id) { try { localStorage.removeItem(KEY + '-' + id); } catch (e) { } },
   saiu() { $$('dialog[open]').forEach(d => d.close()); store = novoStore(); key = KEY; quer = null; troca(newProject(TEMPLATES[0])); go('inicio'); },

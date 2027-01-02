@@ -9,16 +9,16 @@
 <meta name="theme-color" content="#ffca06">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/favicon.png">
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body data-view="site" data-tab="palco" data-mode="2d" data-sheet="">
 
 <div id="site">
   <p id="aviso" data-t="aviso" hidden></p>
-  <nav class="top"><a class="logo" href="#inicio"><img src="img/logo-preto.png" width="1057" height="379" alt="Casa do Roadie"></a><div class="lk"><a href="#recursos">Recursos</a><a href="#modelos">Modelos</a><a href="#duvidas">Dúvidas</a></div><a class="ent so-conta" href="#entrar"><span class="so-fora">Entrar</span><span class="so-dentro">Minha conta</span></a><a class="cta" href="#editor">Abrir editor</a></nav>
+  <nav class="top"><a class="logo" href="#inicio"><img src="img/logo-preto.png" width="1057" height="379" alt="Casa do Roadie"></a><div class="lk"><a href="#recursos">Recursos</a><a href="#modelos">Modelos</a><a href="#duvidas">Dúvidas</a></div><a class="ent so-conta so-fora" href="#entrar">Entrar</a><a class="eu so-conta so-dentro" href="#conta" title="Minha conta"><i class="ini" data-ini></i><span>Olá, <b data-eu></b><small>Minha conta</small></span></a><a class="cta" href="#editor">Abrir editor</a></nav>
   <main>
   <section class="hero" id="inicio">
-    <div class="say"><h1 data-t="capa_titulo">Mapa de Palco Online</h1><p data-t="capa_texto">Monte o palco da sua banda e saia com o mapa, a lista de canais e o rider em um PDF só.</p><div class="btns"><a class="cta" href="#editor">Criar meu mapa</a><a class="alt" href="#modelos">Ver modelos prontos</a></div><p class="fale">Fale com a gente: <a data-t="contato" href="mailto:mapadepalco@casadoroadie.com.br">mapadepalco@casadoroadie.com.br</a></p></div>
+    <div class="say"><div class="so-conta so-dentro"><h1>Olá, <span data-eu></span></h1><p>Você já está na sua conta. Seus mapas estão salvos e prontos para abrir.</p><div class="btns"><a class="cta" id="continua" href="#editor">Abrir meus mapas</a><a class="alt" href="#conta">Ver todos os mapas</a></div></div><div class="so-fora"><h1 data-t="capa_titulo">Mapa de Palco Online</h1><p data-t="capa_texto">Monte o palco da sua banda e saia com o mapa, a lista de canais e o rider em um PDF só.</p><div class="btns"><a class="cta" href="#editor">Criar meu mapa</a><a class="alt" href="#modelos">Ver modelos prontos</a></div></div><p class="fale">Fale com a gente: <a data-t="contato" href="mailto:mapadepalco@casadoroadie.com.br">mapadepalco@casadoroadie.com.br</a></p></div>
     <img src="img/palco.webp" width="1728" height="935" fetchpriority="high" alt="Banda em um palco com bateria em praticável, amplificadores, teclado, microfones e retornos">
   </section>
   
@@ -59,7 +59,7 @@
     <div id="sw"><button id="sw-p" data-tab="palco" aria-pressed="true">Palco</button><button id="sw-r" data-tab="rider" aria-pressed="false">Rider</button></div>
     <button id="undo" aria-label="Desfazer" title="Desfazer (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3"/></svg></button>
     <button id="redo" aria-label="Refazer" title="Refazer (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="m15 5 5 5-5 5M20 10H10a5 5 0 0 0 0 10h3"/></svg></button>
-    <a class="uini so-conta" href="#conta" aria-label="Minha conta" title="Minha conta"><span id="uini"></span></a><button data-dlg="dproj">Projetos</button><button class="cta" data-dlg="dexp">Exportar</button>
+    <a class="uini so-conta" href="#conta" aria-label="Minha conta" title="Minha conta"><span id="uini" data-ini></span></a><button data-dlg="dproj">Projetos</button><button class="cta" data-dlg="dexp">Exportar</button>
   </header>
   <div id="tabs" role="tablist" aria-label="Partes do rider"><button role="tab" data-tab="rider">Dados e exigências</button><button role="tab" data-tab="canais">Canais</button><button role="tab" data-tab="saidas">Saídas</button><button role="tab" data-tab="backline">Backline</button></div>
   <div id="work">
@@ -86,12 +86,12 @@
 
 <script src="js/config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="js/fotos.js?v=3"></script>
-<script src="js/items.js?v=3"></script>
-<script src="js/view3d.js?v=3"></script>
-<script src="js/textos.js?v=3"></script>
+<script src="js/fotos.js?v=4"></script>
+<script src="js/items.js?v=4"></script>
+<script src="js/view3d.js?v=4"></script>
+<script src="js/textos.js?v=4"></script>
 <script>Textos.aplica(); Textos.carrega();</script>
-<script src="js/conta.js?v=3"></script>
-<script src="js/app.js?v=3"></script>
+<script src="js/conta.js?v=4"></script>
+<script src="js/app.js?v=4"></script>
 </body>
 </html>

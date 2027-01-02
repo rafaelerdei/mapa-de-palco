@@ -51,6 +51,13 @@ const Conta = (() => {
   // Escreve os erros ao lado dos campos e leva o foco ao primeiro
   function mostra(p, e, ks) { let f; for (const k of ks) { const el = $('#' + p + k), m = $(`#${p + k}-er`); if (!el || !m) continue; m.textContent = e[k] || ''; el.setAttribute('aria-invalid', !!e[k]); if (e[k] && !f) f = el; } if (f) { (f.matches('fieldset') ? f.querySelector('input') : f).focus(); } return !!f; }
 
+  /* ---------- quem está na conta ---------- */
+  // Sessão guardada neste navegador: serve só para a página já abrir com o nome certo. Quem confirma é o Supabase.
+  const guardada = () => { try { const k = Object.keys(localStorage).find(q => /^sb-.+-auth-token$/.test(q)), q = k && JSON.parse(localStorage.getItem(k)); return q && q.user || null; } catch (e) { return null; } };
+  const nomeTodo = () => { const u = user || (known ? null : guardada()); return String(perfil && perfil.nome || u && u.user_metadata && u.user_metadata.nome || '').trim(); };
+  const nome = () => nomeTodo().split(/\s+/)[0].slice(0, 24), inicial = () => (nome() || (user || guardada() || {}).email || '?')[0].toUpperCase();
+  function eu() { const q = !!(user || !known && guardada()); document.body.classList.toggle('logado', q); if (!q) return; document.querySelectorAll('[data-eu]').forEach(e => e.textContent = nome()); document.querySelectorAll('[data-ini]').forEach(e => e.textContent = inicial()); }
+
   /* ---------- telas ---------- */
   const T = {
     espera: () => '<h1>Abrindo sua conta</h1><p role="status">Só um instante.</p>',
@@ -60,7 +67,8 @@ const Conta = (() => {
     codigo: () => espera.tipo === 'recovery' ? `<h1>Crie outra senha</h1><p>Se <b>${esc(espera.email)}</b> tiver conta, o código chega em alguns minutos. Se não achar, olhe no spam.</p><form id="f-troca" class="curto" novalidate>${inp('k-codigo', 'Código do e-mail', 'inputmode="numeric" autocomplete="one-time-code" maxlength="12"')}${senha('k-senha', 'Nova senha', 'new-password', '8 caracteres ou mais')}<p class="msg" role="alert"></p><button class="cta">Salvar senha</button><button type="button" id="b-reenviar">Enviar outro código</button><a href="#entrar">Voltar</a></form>`
       : `<h1>Confirme seu e-mail</h1><p>Enviamos um código para <b>${esc(espera.email)}</b>. Se não achar, olhe no spam.</p><form id="f-confirma" class="curto" novalidate>${inp('k-codigo', 'Código do e-mail', 'inputmode="numeric" autocomplete="one-time-code" maxlength="12"')}<p class="msg" role="alert"></p><button class="cta">Confirmar e entrar</button><button type="button" id="b-reenviar">Enviar outro código</button><a href="#cadastro">O e-mail está errado</a></form>`,
     'nova-senha': () => `<h1>Crie outra senha</h1><form id="f-nova" class="curto" novalidate>${senha('n-senha', 'Nova senha', 'new-password', '8 caracteres ou mais')}<p class="msg" role="alert"></p><button class="cta">Salvar senha</button></form>`,
-    conta: () => perfil ? `<h1>Minha conta</h1><p>${esc(user.email)}</p><div class="btns"><a class="cta" href="#editor">Abrir meus mapas</a><button type="button" id="b-sair">Sair</button></div><h2>Meus dados</h2><form id="f-perfil" novalidate>${campos('p-', perfil)}<p class="msg" role="alert"></p><button class="cta">Salvar dados</button></form><h2>Trocar senha</h2><form id="f-senha" class="curto" novalidate>${senha('s-atual', 'Senha atual', 'current-password')}${senha('s-senha', 'Nova senha', 'new-password', '8 caracteres ou mais')}<p class="msg" role="alert"></p><button class="cta">Trocar senha</button></form><h2>Excluir conta</h2><p>Apaga seus dados e todos os seus mapas. Não dá para desfazer.</p><button type="button" id="b-excluir">Excluir minha conta</button><p class="msg" id="m-excluir" role="alert"></p>` : `<h1>Minha conta</h1><p>Não foi possível carregar seus dados agora.</p><div class="btns"><button type="button" id="b-tentar" class="cta">Tentar de novo</button><button type="button" id="b-sair">Sair</button></div>`,
+    conta: () => { const n = H.quantos(); return `<div class="ola"><i class="ini">${esc(inicial())}</i><div><h1>Olá${nome() ? ', ' + esc(nome()) : ''}</h1><p>Você está na sua conta: <b>${esc(user.email)}</b></p></div></div><div class="btns">${n ? '<a class="cta" href="#editor">Continuar de onde parei</a>' : '<button type="button" class="cta" data-dlg="dnew">Criar meu primeiro mapa</button>'}<a class="bt" href="#dados">Meus dados e senha</a><button type="button" id="b-sair">Sair da conta</button></div><h2>Meus mapas</h2>${n ? `<div class="tpls">${H.cartoes()}<button type="button" class="tpl novo" data-dlg="dnew"><b>Novo mapa</b><span>Do zero ou de um modelo pronto</span></button></div>` : '<p>Seus mapas vão aparecer aqui, em qualquer aparelho em que você entrar.</p>'}`; },
+    dados: () => perfil ? `<p class="volta"><a href="#conta">Voltar para minha conta</a></p><h1>Meus dados e senha</h1><p>Mude só o que precisar. Conta: <b>${esc(user.email)}</b></p><h2>Meus dados</h2><form id="f-perfil" novalidate>${campos('p-', perfil)}<p class="msg" role="alert"></p><button class="cta">Salvar dados</button></form><h2>Trocar senha</h2><form id="f-senha" class="curto" novalidate>${senha('s-atual', 'Senha atual', 'current-password')}${senha('s-senha', 'Nova senha', 'new-password', '8 caracteres ou mais')}<p class="msg" role="alert"></p><button class="cta">Trocar senha</button></form><h2>Excluir conta</h2><p>Apaga seus dados e todos os seus mapas. Não dá para desfazer.</p><button type="button" id="b-excluir">Excluir minha conta</button><p class="msg" id="m-excluir" role="alert"></p>` : `<p class="volta"><a href="#conta">Voltar para minha conta</a></p><h1>Meus dados e senha</h1><p>Não foi possível carregar seus dados agora.</p><div class="btns"><button type="button" id="b-tentar" class="cta">Tentar de novo</button></div>`,
     privacidade: () => `<h1>Privacidade</h1><div class="txt">${Textos.html(Textos.get('privacidade'))}</div>`,
   };
   const VIEWS = Object.keys(T); let shown = '';
@@ -68,9 +76,9 @@ const Conta = (() => {
   function tela(h) {
     if (!on || !VIEWS.includes(h) || h === 'espera') return null;
     if (h === 'privacidade') return h; if (!known) return 'espera';
-    if (h === 'nova-senha') return !user ? 'entrar' : recovering ? h : 'conta'; if (h === 'codigo') return espera ? h : user ? 'conta' : 'entrar'; if (h === 'conta') return user ? h : 'entrar'; return user ? 'conta' : h;
+    if (h === 'nova-senha') return !user ? 'entrar' : recovering ? h : 'conta'; if (h === 'codigo') return espera ? h : user ? 'conta' : 'entrar'; if (h === 'conta' || h === 'dados') return user ? h : 'entrar'; return user ? 'conta' : h;
   }
-  function desenha(v, force) { if (v === shown && !force) return; shown = v; $('#cbox').innerHTML = T[v](); document.body.dataset.conta = v; if (v === 'conta' && perfil) cidades('p-'); const f = v === 'entrar' && $('#e-email'); if (f && matchMedia('(pointer:fine)').matches) f.focus(); scrollTo(0, 0); }
+  function desenha(v, force) { if (v === shown && v !== 'conta' && !force) return; shown = v; $('#cbox').innerHTML = T[v](); document.body.dataset.conta = v; if (v === 'dados' && perfil) cidades('p-'); const f = v === 'entrar' && $('#e-email'); if (f && matchMedia('(pointer:fine)').matches) f.focus(); scrollTo(0, 0); }
   let CID = null; async function cidades(p) { const uf = $(`#${p}uf`)?.value; if (!uf) return; CID ??= new Promise(ok => { const q = document.createElement('script'); q.src = 'js/cidades.js'; q.onload = () => ok(window.MPO_CIDADES || {}); q.onerror = () => { CID = null; ok({}); }; document.head.append(q); }); const a = (await CID)[uf] || [], el = $(`#${p}cids`); if (el && $(`#${p}uf`).value === uf) el.innerHTML = a.map(q => `<option value="${esc(q)}">`).join(''); }
 
   const ERR = { invalid_credentials: 'E-mail ou senha não conferem.', user_already_exists: 'Este e-mail já tem conta. Use Entrar.', email_exists: 'Este e-mail já tem conta. Use Entrar.', email_not_confirmed: 'Confirme o e-mail para entrar.', otp_expired: 'Código errado ou vencido. Confira ou peça outro.', outra_conta: 'Outra conta foi aberta neste navegador. Recarregue a página.', weak_password: 'Escolha uma senha mais forte.', same_password: 'Use uma senha diferente da atual.', over_email_send_rate_limit: 'Muitos envios de e-mail agora. Tente mais tarde.', over_request_rate_limit: 'Muitas tentativas. Espere um pouco.', email_address_not_authorized: 'O envio de e-mails do site ainda não está ligado. Fale com a Casa do Roadie.', email_address_invalid: 'Confira o e-mail.', user_banned: 'Esta conta está bloqueada. Fale com a Casa do Roadie.', insufficient_aal: 'Falta o código do aplicativo autenticador.', mfa_verification_failed: 'O código do aplicativo autenticador não confere.', signup_disabled: 'O cadastro está fechado no momento.' };
@@ -116,7 +124,7 @@ const Conta = (() => {
     },
     async 'f-recuperar'() { const email = $('#r-email').value.trim().toLowerCase(); if (mostra('r-', { email: email ? '' : 'Informe o e-mail.' }, ['email'])) return; const { error } = await sb.auth.resetPasswordForEmail(email); if (error) throw error; espera = { tipo: 'recovery', email }; H.go('codigo'); },
     async 'f-nova'() { const pass = $('#n-senha').value; if (mostra('n-', { senha: fraca(pass, user.email) }, ['senha'])) return; await confere(); await trocaSenha(pass); espera = null; marca(false); H.toast('Senha alterada'); H.go('editor'); },
-    async 'f-perfil'(say) { const q = ler('p-'); if (!q) return; await confere(); const { data, error } = await sb.from('perfis').update(q.d).eq('id', user.id).select().single(); if (error) throw error; perfil = data; say('Dados salvos.', 1); },
+    async 'f-perfil'(say) { const q = ler('p-'); if (!q) return; await confere(); const { data, error } = await sb.from('perfis').update(q.d).eq('id', user.id).select().single(); if (error) throw error; perfil = data; eu(); say('Dados salvos.', 1); },
   };
   function eventos() {
     const el = $('#cbox');
@@ -129,7 +137,7 @@ const Conta = (() => {
     el.addEventListener('click', async e => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.olho) { const i = $('#' + b.dataset.olho), s = i.type === 'password'; i.type = s ? 'text' : 'password'; b.textContent = s ? 'Ocultar' : 'Mostrar'; }
-      if (b.id === 'b-tentar') { await lerPerfil(); desenha('conta', 1); }
+      if (b.id === 'b-tentar') { await lerPerfil(); desenha('dados', 1); }
       if (b.id === 'b-sair') sair();
       if (b.id === 'b-tenho') { const email = $('#r-email').value.trim().toLowerCase(); if (!mostra('r-', { email: email ? '' : 'Informe o e-mail.' }, ['email'])) { espera = { tipo: 'recovery', email }; H.go('codigo'); } }
       if (b.id === 'b-reenviar' && espera) { const m = el.querySelector('.msg'); b.disabled = true; const { error } = espera.tipo === 'recovery' ? await sb.auth.resetPasswordForEmail(espera.email) : await sb.auth.resend({ type: 'signup', email: espera.email }); m.textContent = error ? dizer(error) : 'Enviamos outro código. Use o mais recente.'; m.classList.toggle('ok', !error); setTimeout(() => b.disabled = false, error ? 5000 : 60000); }
@@ -141,8 +149,8 @@ const Conta = (() => {
     if (falta && !sair.ok) { sair.ok = 1; setTimeout(() => sair.ok = 0, 8000); return H.toast('Há mapas ainda não enviados. Toque em Sair de novo para sair mesmo assim.'); }
     const id = user && user.id; if (!id) return; saiu(); H.limpar(id); await sb.auth.signOut({ scope: 'local' }).catch(() => { });
   }
-  function saiu() { if (!user) return; user = perfil = null; if (recovering !== 'indo') marca(false); clearTimeout(timer); document.body.classList.remove('logado'); shown = ''; H.saiu(); }
-  async function lerPerfil() { const id = user.id, { data } = await sb.from('perfis').select('*').eq('id', id).maybeSingle(); if (!user || user.id !== id) return; if (data) perfil = data; if (perfil) $('#uini').textContent = perfil.nome[0].toUpperCase(); }
+  function saiu() { if (!user) return; user = perfil = null; if (recovering !== 'indo') marca(false); clearTimeout(timer); eu(); shown = ''; H.saiu(); }
+  async function lerPerfil() { const id = user.id, { data } = await sb.from('perfis').select('*').eq('id', id).maybeSingle(); if (!user || user.id !== id) return; if (data) perfil = data; eu(); }
 
   /* ---------- sincronização ---------- */
   let timer = 0, fila = Promise.resolve(), estado = 'Salvo na sua conta', lastPull = 0;
@@ -181,22 +189,22 @@ const Conta = (() => {
 
   /* ---------- partida ---------- */
   async function entrou(u) {
-    if (user && user.id === u.id) return; if (user) saiu(); user = u; known = true; lastPull = 0; document.body.classList.add('logado'); $('#uini').textContent = (u.email || '?')[0].toUpperCase(); try { localStorage.setItem('mpo-ja-entrou', '1'); } catch (e) { }
-    const vazio = H.carrega(u.id); const t = Promise.all([sync(), lerPerfil().catch(() => { })]); if (vazio) await Promise.race([t, new Promise(r => setTimeout(r, 8000))]); if (!user || user.id !== u.id || recovering === 'indo') return; if (recovering) return H.go('nova-senha'); H.entrou(); t.then(() => { if (document.body.dataset.conta === 'conta' && shown === 'conta') desenha('conta', 1); });
+    if (user && user.id === u.id) return; if (user) saiu(); user = u; known = true; lastPull = 0; eu(); try { localStorage.setItem('mpo-ja-entrou', '1'); } catch (e) { }
+    const vazio = H.carrega(u.id); const t = Promise.all([sync(), lerPerfil().catch(() => { })]); if (vazio) await Promise.race([t, new Promise(r => setTimeout(r, 8000))]); if (!user || user.id !== u.id || recovering === 'indo') return; if (recovering) return H.go('nova-senha'); H.entrou(); t.then(() => { if (shown === 'conta' || shown === 'dados') desenha(shown, 1); });
   }
   function init(h) {
-    H = h; if (!on) return; eventos(); try { if (sessionStorage.getItem('mpo-nova-senha')) recovering = true; } catch (e) { }
+    H = h; if (!on) return; eventos(); eu(); try { if (sessionStorage.getItem('mpo-nova-senha')) recovering = true; } catch (e) { }
     if (/access_token=|error_code=/.test(location.hash)) history.replaceState(null, '', '#entrar'); // não há acesso por link, só senha ou código
     sb = supabase.createClient(cfg.url, cfg.chave, { auth: { detectSessionInUrl: false } });
     // chamadas ao Supabase dentro deste aviso travariam a biblioteca: por isso o setTimeout
     sb.auth.onAuthStateChange((ev, s) => setTimeout(() => {
       if (s && s.user) { const q = entrou(s.user); if (ev === 'SIGNED_IN' || !chegou) chegou = q; } else if (user) { H.toast('Sua sessão terminou. Entre de novo.'); saiu(); }
-      if (!s) { const era = known; known = true; if (!era) H.rota(); }
+      if (!s) { const era = known; known = true; eu(); if (!era) H.rota(); }
     }, 0));
     addEventListener('textos', () => { if (shown === 'privacidade' || shown === 'cadastro' && !($('#c-nome') || {}).value) desenha(shown, 1); });
     addEventListener('online', () => user && sync()); document.addEventListener('visibilitychange', () => { if (user) sync(); });
     addEventListener('beforeunload', e => { if (user && pend(H.store())) { sync(); e.preventDefault(); } });
   }
   const jaEntrou = () => { try { return !!localStorage.getItem('mpo-ja-entrou'); } catch (e) { return false; } };
-  return { on, init, tela, desenha, touch, apagou, jaEntrou, get user() { return user; }, get known() { return known; }, get estado() { return estado; } };
+  return { on, init, get shown() { return document.body.dataset.view === 'conta' ? shown : ''; }, tela, desenha, touch, apagou, jaEntrou, get user() { return user; }, get known() { return known; }, get estado() { return estado; } };
 })();

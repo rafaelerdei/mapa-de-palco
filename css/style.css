@@ -147,3 +147,13 @@ body:not(.com-conta) .so-conta,.com-conta .so-local,.logado .so-fora,body:not(.l
 @media(max-width:480px){.g2{grid-template-columns:minmax(0,1fr)}.com-conta #site .top .cta{display:none}}
 .hero .fale{font-size:15px;max-width:none;margin:22px 0 0}.fale a{display:inline-block;font-weight:700;text-underline-offset:4px;overflow-wrap:anywhere}
 #aviso{padding:10px max(4vw,16px);background:var(--k);color:var(--y);font-weight:600;text-align:center}
+
+/* quem já entrou */
+.ini{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:var(--k);color:var(--y);font:700 17px/1 Montserrat,Arial}
+.eu{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:500;line-height:1.15}.eu small{display:block;font-size:13px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.hero #continua{max-width:100%;overflow-wrap:anywhere}.hero .so-dentro h1{overflow-wrap:anywhere}
+.ola{display:flex;align-items:center;gap:18px;margin-bottom:22px}.ola .ini{width:72px;height:72px;font-size:30px}#cbox .ola .ini{color:var(--y)}.ola p{margin:6px 0 0;overflow-wrap:anywhere}
+#cbox .bt{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:2px solid #8a8a8a;border-radius:4px;text-decoration:none}
+#cbox .tpls{grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));margin-top:14px}#cbox button.tpl{background:var(--k);border-color:var(--k);color:var(--w);min-width:0}#cbox .tpl b{overflow-wrap:anywhere}
+#cbox button.novo{background:#fff;border:2px dashed #8a8a8a;color:var(--k);justify-content:center;min-height:150px}#cbox .novo b{color:var(--k)}#cbox .novo span{color:#555}#cbox .volta{margin:0 0 18px}
+@media(max-width:760px){.eu{margin-left:auto}}@media(max-width:480px){.ola .ini{width:56px;height:56px;font-size:24px}.eu small{display:none}}
