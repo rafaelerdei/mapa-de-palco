@@ -3,8 +3,10 @@
 Site estático, sem etapa de build. Para publicar, envie a pasta inteira a qualquer hospedagem de arquivos.
 
 - `index.html`, `css/style.css`: site e editor
-- `js/items.js`: biblioteca de itens e modelos de palco. Um item novo entra com uma linha `add(...)` e já aparece em 2D, 3D e nas listas
-- `js/view3d.js`: vista 3D (three.js)
+- `js/items.js`: biblioteca de itens (nome, categoria, canais, saídas) e modelos de palco
+- `js/fotos.js` e `itens/`: medidas, fotos de 15 em 15 graus (`f`), capas da biblioteca (`c`) e modelos 3D leves (`m`). São gerados por `estudio/`, não edite à mão
+- `estudio/`: modelos dos equipamentos, em Python com Blender (`pip install bpy pillow`). Item novo: desenhe em `pecas*.py`, rode `python estudio/gera.py PASTA id`, depois `python estudio/junta.py PASTA .` e inclua uma linha `add(...)` em `js/items.js`.
+- `js/view3d.js`: vista 3D (three.js), carregada só quando alguém abre a vista 3D
 - `js/app.js`: editor, listas, favoritos, projetos e exportação (jsPDF)
 
 - `js/conta.js`: cadastro, entrada, perfil e sincronização dos mapas com o Supabase
