@@ -402,7 +402,7 @@ let quer = null; // o que a pessoa ia fazer quando pedimos para entrar na conta
 function route() {
   const h = location.hash.slice(1), was = document.body.dataset.view; let v = null, ed = h === 'editor';
   if (ed && Conta.on && !Conta.user) { quer ??= {}; if (Conta.known) { history.replaceState(null, '', Conta.jaEntrou() ? '#entrar' : '#cadastro'); return route(); } v = 'espera'; } else if (!ed) v = Conta.tela(h);
-  document.body.dataset.view = v ? 'conta' : ed ? 'editor' : 'site'; if (v) return Conta.desenha(v);
+  document.body.dataset.view = v ? 'conta' : ed ? 'editor' : 'site'; if (v || !ed) $$('dialog[open]').forEach(d => d.close()); if (v) return Conta.desenha(v);
   if (ed && was !== 'editor') { scrollTo(0, 0); fit(); if (mode === '3d') View3D.size(); } else if (!ed && was !== 'site') { const el = document.getElementById(h); el && $('#site').contains(el) ? el.scrollIntoView() : scrollTo(0, 0); }
 }
 function go(h) { if (location.hash !== '#' + h) location.hash = h; route(); }
@@ -419,9 +419,9 @@ const ganchos = {
     if (!store.list[P.id] && recente()) P = recente(); grava(); if (canStore) try { localStorage.removeItem(KEY); } catch (e) { }
     troca(P); return vazio;
   },
-  entrou(confirmou) {
+  entrou() {
     const q = quer, h = location.hash.slice(1); quer = null; if (q && q.tpl != null) return open(newProject(q.tpl === '' ? null : TEMPLATES[q.tpl]), 1);
-    if (q || confirmou || ['entrar', 'cadastro', 'recuperar', 'editor'].includes(h)) { go('editor'); if (!Object.keys(store.list).length) $('#dnew').showModal(); } else route();
+    if (q || ['entrar', 'cadastro', 'recuperar', 'codigo', 'nova-senha', 'editor'].includes(h)) { go('editor'); if (!Object.keys(store.list).length) $('#dnew').showModal(); } else route();
   },
   recebe(id, d) { if (!okProject(d)) return false; const c2 = clean(d); c2.id = id; store.list[id] = c2; return true; },
   mudou(ids) { if (ids.includes(P.id) || !store.list[P.id]) troca(store.list[P.id] || recente() || newProject(TEMPLATES[0])); if ($('#dproj').open) projects(); },

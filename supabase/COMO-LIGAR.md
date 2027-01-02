@@ -1,25 +1,24 @@
-# Como ligar o login
+# Login: como está ligado
 
-Cadastros e mapas ficam em um lugar só: o banco do Supabase.
+Cadastros e mapas ficam em um lugar só: o banco do Supabase (projeto `mapa-de-palco`, São Paulo).
 
-1. Crie uma conta em https://supabase.com e um projeto novo. Região sugerida: South America (São Paulo). Guarde a senha do banco com você.
-2. Em **SQL Editor**, abra uma consulta nova, cole todo o conteúdo de `banco.sql` e toque em **Run**.
-3. Em **Authentication > URL Configuration**, coloque o endereço do site (com a barra no final) em **Site URL** e em **Redirect URLs**.
-4. Para testar, desligue **Confirm email** em **Authentication > Sign In / Providers > Email**. Sem isso, o cadastro depende de um e-mail que o Supabase ainda não entrega ao público.
-5. Copie a **Project URL** e a **Publishable key** (começa com `sb_publishable_`) para `js/config.js`. As duas são públicas. A chave secreta (`sb_secret_` ou `service_role`) nunca entra no site.
+Para montar do zero: crie um projeto, rode `banco.sql` no **SQL Editor** e copie a **Project URL** e a **Publishable key** para `js/config.js`. As duas são públicas. A chave secreta (`sb_secret_` ou `service_role`) nunca entra no site.
 
-## Antes de divulgar
+## Envio de e-mails (obrigatório para recuperar senha e barrar e-mail falso)
 
-- Configure um **SMTP próprio** em Authentication (o e-mail da Casa do Roadie ou um serviço de envio). O envio padrão só atende a equipe do projeto e tem limite muito baixo, então "Esqueci a senha" não funciona para o público sem isso: https://supabase.com/docs/guides/auth/auth-smtp
-- Depois do SMTP, ligue **Confirm email** de novo, para ter só e-mails verdadeiros.
-- Preencha `contato` em `js/config.js` e revise o texto da página de privacidade (em `js/conta.js`).
+Faça nesta ordem. Se a confirmação for ligada antes do envio, ninguém consegue se cadastrar.
+
+1. **Authentication > Emails > SMTP Settings**: ligue o SMTP próprio e preencha remetente, servidor, porta, usuário e senha do e-mail que vai enviar.
+2. **Authentication > Emails > Templates**:
+   - **Confirm signup**: assunto `Seu código do Mapa de Palco Online` e o conteúdo de `emails/confirmar-cadastro.html`
+   - **Reset password**: assunto `Código para criar outra senha` e o conteúdo de `emails/recuperar-senha.html`
+3. Teste "Esqueci a senha" no site.
+4. **Authentication > Sign In / Providers > Email**: ligue **Confirm email**.
+
+O site usa o código do e-mail, não links. Por isso os modelos precisam ter `{{ .Token }}`.
 
 ## Ver os leads
 
-No **SQL Editor**, rode:
+No **SQL Editor**, rode `select * from interno.leads;` (só aparecem e-mails confirmados) e baixe em CSV. Para mandar mensagens, use só quem autorizou: `select * from interno.leads where aceita_mensagens;`
 
-    select * from interno.leads;
-
-O resultado pode ser baixado em CSV. Para mandar mensagens, use só quem autorizou:
-
-    select * from interno.leads where aceita_mensagens;
+Quem se cadastrou enquanto a confirmação estava desligada aparece como confirmado, mas o e-mail não foi verificado.

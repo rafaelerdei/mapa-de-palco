@@ -80,9 +80,14 @@ create trigger criar_perfil after insert on auth.users for each row execute func
 
 -- 6. Salvar um mapa sem sobrescrever o que foi feito em outro aparelho -------
 -- Devolve a nova revisão, ou -1 se o mapa mudou em outro lugar.
-create or replace function public.salvar_mapa(p_id text, p_nome text, p_dados jsonb, p_rev bigint) returns bigint language plpgsql security invoker set search_path = '' as $$
+drop function if exists public.salvar_mapa(text, text, jsonb, bigint); -- versão antiga, sem p_dono
+create or replace function public.salvar_mapa(p_id text, p_nome text, p_dados jsonb, p_rev bigint, p_dono uuid default null) returns bigint language plpgsql security invoker set search_path = '' as $$
 declare a public.mapas; r bigint;
 begin
+  -- p_dono: conta que o site acha que está aberta. Se outra pessoa entrou em outra aba, recusa.
+  if p_dono is not null and p_dono is distinct from auth.uid() then
+    raise exception 'Este mapa é de outra conta' using errcode = '42501';
+  end if;
   select * into a from public.mapas where user_id = auth.uid() and id = p_id for update;
   if not found then
     if (select count(*) from public.mapas where user_id = auth.uid()) >= 200 then
@@ -96,8 +101,8 @@ begin
   update public.mapas set nome = p_nome, dados = p_dados, rev = a.rev + 1, atualizado_em = now() where user_id = auth.uid() and id = p_id returning rev into r;
   return r;
 end $$;
-revoke execute on function public.salvar_mapa(text, text, jsonb, bigint) from public, anon;
-grant execute on function public.salvar_mapa(text, text, jsonb, bigint) to authenticated;
+revoke execute on function public.salvar_mapa(text, text, jsonb, bigint, uuid) from public, anon;
+grant execute on function public.salvar_mapa(text, text, jsonb, bigint, uuid) to authenticated;
 
 -- 7. Excluir a própria conta (apaga perfil e mapas juntos) -------------------
 create or replace function public.excluir_conta() returns void language sql security definer set search_path = '' as $$
@@ -107,7 +112,7 @@ revoke execute on function public.excluir_conta() from public, anon;
 grant execute on function public.excluir_conta() to authenticated;
 
 -- 8. Lista de leads para a equipe -------------------------------------------
--- Fica em um esquema fora da API: só quem entra no painel do Supabase consegue ler.
+-- Só entram e-mails confirmados. Fica em um esquema fora da API: só quem entra no painel do Supabase consegue ler.
 create schema if not exists interno;
 revoke all on schema interno from public, anon, authenticated;
 create or replace view interno.leads as
@@ -117,4 +122,4 @@ select p.nome, p.email, p.whatsapp, p.cidade, p.uf, date_part('year', age(p.nasc
   (select count(*) from public.mapas m where m.user_id = p.id) as mapas,
   (select max(m.atualizado_em) from public.mapas m where m.user_id = p.id) as ultimo_mapa_em,
   u.last_sign_in_at as ultimo_acesso, p.criado_em as cadastro_em
-from public.perfis p join auth.users u on u.id = p.id order by p.criado_em desc;
+from public.perfis p join auth.users u on u.id = p.id where u.email_confirmed_at is not null order by p.criado_em desc;
