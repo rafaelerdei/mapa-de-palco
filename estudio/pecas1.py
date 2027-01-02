@@ -393,7 +393,7 @@ def _():
             a = 2 * pi * k / 5
             with em(13.8 * math.cos(a), 2.2, 13.8 * math.sin(a)): torno([(.2, .9), (1, .9), (2.9, .3), (2.9, -.3), (1, -.9), (.2, -.9)], 'latao', seg=20)
 @item('triangulo')
-def _(): tripe(104, 22); haste((0, 104, 0), (9, 108, 0), .6, 'cromo'); haste((9, 108, 0), (9, 98, 0), .1, 'preto'); tubo([(9, 97, 0), (-1, 80, 0), (19, 80, 0), (9.8, 96, 0)], .75, 'prata', suave=False); haste((20, 84, 4), (30, 98, 6), .5, 'prata')
+def _(): tripe(104, 22); haste((0, 104, 0), (9, 108, 0), .9, 'acoesc'); haste((9, 108, 0), (9, 98, 0), .3, 'preto'); tubo([(9, 98, 0), (-5, 74, 0), (23, 74, 0), (10, 97, 0)], 1.5, 'aco', suave=False); haste((20, 84, 4), (30, 98, 6), .9, 'aco')
 @item('carrilhao')
 def _(): tripe(96, 24); haste((0, 96, 0), (0, 104, 0), .8, 'cromo'); caixa(0, 103, 0, 62, 3.4, 3.4, 'escura', .8); [haste((-28 + i * 1.65, 102, 0), (-28 + i * 1.65, 72 + i * .68, 0), .48, 'latao') for i in range(35)]
 @item('blocos')
