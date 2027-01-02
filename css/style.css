@@ -146,3 +146,4 @@ body:not(.com-conta) .so-conta,.com-conta .so-local,.logado .so-fora,body:not(.l
 @media(max-width:760px){.top{gap:12px}.ent{margin-left:auto}.uini{display:none}}
 @media(max-width:480px){.g2{grid-template-columns:minmax(0,1fr)}.com-conta #site .top .cta{display:none}}
 .hero .fale{font-size:15px;max-width:none;margin:22px 0 0}.fale a{display:inline-block;font-weight:700;text-underline-offset:4px;overflow-wrap:anywhere}
+#aviso{padding:10px max(4vw,16px);background:var(--k);color:var(--y);font-weight:600;text-align:center}

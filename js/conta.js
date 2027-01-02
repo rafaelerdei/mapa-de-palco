@@ -5,38 +5,30 @@ const Conta = (() => {
   let sb = null, user = null, perfil = null, known = !on, H = null, recovering = false, chegou = null, espera = null; // espera: cadastro ou senha aguardando o código do e-mail (só na memória)
 
   /* ---------- opções do formulário ---------- */
-  const MERCADOS = ['Eventos corporativos', 'Eventos sociais', 'Shows', 'Audiovisual', 'Igreja', 'Outros'];
-  const PROF = {
-    'Palco': ['Roadie', 'Roadie de bateria', 'Roadie de cordas', 'Roadie de teclas', 'Stage manager', 'Diretor(a) de palco', 'Montador(a)', 'Carregador(a)', 'Rigger', 'Cenotécnico(a)'],
-    'Som': ['Técnico(a) de PA', 'Técnico(a) de monitor', 'Assistente de som / microfonista', 'Técnico(a) de sistema', 'Técnico(a) de RF', 'Técnico(a) de gravação / som direto', 'Técnico(a) de transmissão'],
-    'Luz e vídeo': ['Iluminador(a) / lighting designer', 'Operador(a) de luz', 'Técnico(a) de luz', 'Técnico(a) de LED', 'Operador(a) de vídeo / VJ', 'Cinegrafista', 'Eletricista / geradorista'],
-    'Produção': ['Produtor(a)', 'Produtor(a) técnico(a)', 'Coordenador(a) técnico(a)', 'Tour manager', 'Contratante / promotor(a) de eventos', 'Dono(a) de locadora'],
-    'Artistas': ['Músico / musicista', 'Cantor(a)', 'DJ', 'Diretor(a) musical'],
-    'Outras': ['Voluntário(a) de igreja', 'Estudante', 'Outra'],
-  };
-  const ORIGENS = ['Google', 'Indicação', 'Facebook', 'Instagram', 'YouTube', 'Pela Casa do Roadie', 'Outros'];
+  // Mercados, profissões e origens vêm de js/textos.js e podem ser mudados no painel
+  let MERCADOS = [], PROF = {}, ORIGENS = [], ACEITE = ''; const opcoes = () => { MERCADOS = Textos.lista('mercados', 'Outros'); PROF = Textos.grupos(); ORIGENS = Textos.lista('origens', 'Outros'); ACEITE = Textos.get('aceite'); };
   const UFS = 'AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO'.split(' ');
-  const ACEITE = 'Autorizo a Casa do Roadie a me enviar atualizações e mensagens por e-mail e WhatsApp.';
 
-  const opts = (a, v) => a.map(q => `<option ${q === v ? 'selected' : ''}>${q}</option>`).join('');
+  const opts = (a, v) => a.map(q => `<option ${q === v ? 'selected' : ''}>${esc(q)}</option>`).join('');
   const err = id => `<small class="er" id="${id}-er"></small>`;
   const inp = (id, lb, x, v = '') => `<label for="${id}"><span>${lb}</span><input id="${id}" name="${id}" value="${esc(v)}" aria-describedby="${id}-er" ${x}>${err(id)}</label>`;
   const outro = (id, lb, v, show) => `<label for="${id}" class="outro" id="${id}-box" ${show ? '' : 'hidden'}><span>${lb}</span><input id="${id}" name="${id}" maxlength="80" value="${esc(v)}" aria-describedby="${id}-er">${err(id)}</label>`;
   const foneBR = v => { if (/^\s*\+/.test(v) && !/^\s*\+55/.test(v)) return v; const d = v.replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '').slice(0, 11); return d.length < 3 ? d : `(${d.slice(0, 2)}) ` + (d.length > 10 ? d.slice(2, 7) + '-' + d.slice(7) : d.length > 6 ? d.slice(2, 6) + '-' + d.slice(6) : d.slice(2)); };
   // `p` são letras que deixam os ids únicos em cada formulário
   function campos(p, d = {}, novo) {
-    const ms = d.mercados || [];
+    opcoes(); const ms = d.mercados || [], fora = (a, v) => v && !a.includes(v) ? [v, ...a] : a; // opção antiga, já tirada da lista, continua valendo para quem a escolheu
+    MERCADOS = [...ms.filter(m => !MERCADOS.includes(m)), ...MERCADOS];
     return `<div class="g2">${inp(p + 'nome', 'Nome completo', 'autocomplete="name" maxlength="120"', d.nome)}${inp(p + 'nascimento', 'Nascimento', 'type="date" autocomplete="bday" min="1920-01-01"', d.nascimento)}
     <label for="${p}uf"><span>Estado</span><select id="${p}uf" name="uf" autocomplete="address-level1" aria-describedby="${p}uf-er"><option value="">Escolha</option>${opts(UFS, d.uf)}<option value="EX" ${d.uf === 'EX' ? 'selected' : ''}>Fora do Brasil</option></select>${err(p + 'uf')}</label>
     ${inp(p + 'cidade', 'Cidade', `autocomplete="address-level2" maxlength="80" list="${p}cids"`, d.cidade)}<datalist id="${p}cids"></datalist></div>
-    <fieldset id="${p}mercados" aria-describedby="${p}mercados-er"><legend>Mercado de atuação <i>(marque um ou mais)</i></legend><div class="chips">${MERCADOS.map((m, i) => `<label for="${p}m${i}"><input type="checkbox" id="${p}m${i}" value="${m}" ${ms.includes(m) ? 'checked' : ''}><span>${m}</span></label>`).join('')}</div>${err(p + 'mercados')}</fieldset>
+    <fieldset id="${p}mercados" aria-describedby="${p}mercados-er"><legend>Mercado de atuação <i>(marque um ou mais)</i></legend><div class="chips">${MERCADOS.map((m, i) => `<label for="${p}m${i}"><input type="checkbox" id="${p}m${i}" value="${esc(m)}" ${ms.includes(m) ? 'checked' : ''}><span>${esc(m)}</span></label>`).join('')}</div>${err(p + 'mercados')}</fieldset>
     ${outro(p + 'mercado_outro', 'Qual mercado?', d.mercado_outro, ms.includes('Outros'))}
-    <div class="g2"><label for="${p}profissao"><span>Profissão</span><select id="${p}profissao" aria-describedby="${p}profissao-er"><option value="">Escolha sua função principal</option>${Object.keys(PROF).map(k => `<optgroup label="${k}">${opts(PROF[k], d.profissao)}</optgroup>`).join('')}</select>${err(p + 'profissao')}</label>
+    <div class="g2"><label for="${p}profissao"><span>Profissão</span><select id="${p}profissao" aria-describedby="${p}profissao-er"><option value="">Escolha sua função principal</option>${d.profissao && !Object.values(PROF).flat().includes(d.profissao) ? opts([d.profissao], d.profissao) : ''}${Object.keys(PROF).map(k => `<optgroup label="${esc(k)}">${opts(PROF[k], d.profissao)}</optgroup>`).join('')}</select>${err(p + 'profissao')}</label>
     ${inp(p + 'whatsapp', 'WhatsApp', 'type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="(11) 98888-7777"', d.whatsapp ? foneBR(d.whatsapp) : '')}</div>
     ${outro(p + 'profissao_outra', 'Qual profissão?', d.profissao_outra, d.profissao === 'Outra')}
     ${novo ? `<div class="g2">${inp(p + 'email', 'E-mail', 'type="email" autocomplete="email" inputmode="email" autocapitalize="none" maxlength="200"')}${senha(p + 'senha', 'Crie uma senha', 'new-password', '8 caracteres ou mais')}</div>` : ''}
-    <div class="g2"><label for="${p}origem"><span>Como conheceu o site?</span><select id="${p}origem" aria-describedby="${p}origem-er"><option value="">Escolha</option>${opts(ORIGENS, d.origem)}</select>${err(p + 'origem')}</label>${outro(p + 'origem_outra', 'Conte onde', d.origem_outra, d.origem === 'Outros')}</div>
-    <label class="aceite" for="${p}aceite"><input type="checkbox" id="${p}aceite" ${d.aceita_mensagens ? 'checked' : ''}><span>${ACEITE} <i>Opcional. Você pode mudar isso em Minha conta.</i></span></label>`;
+    <div class="g2"><label for="${p}origem"><span>Como conheceu o site?</span><select id="${p}origem" aria-describedby="${p}origem-er"><option value="">Escolha</option>${opts(fora(ORIGENS, d.origem), d.origem)}</select>${err(p + 'origem')}</label>${outro(p + 'origem_outra', 'Conte onde', d.origem_outra, d.origem === 'Outros')}</div>
+    <label class="aceite" for="${p}aceite"><input type="checkbox" id="${p}aceite" ${d.aceita_mensagens ? 'checked' : ''}><span>${esc(ACEITE)} <i>Opcional. Você pode mudar isso em Minha conta.</i></span></label>`;
   }
   const senha = (id, lb, ac, ph = '') => `<label for="${id}"><span>${lb}</span><span class="pw"><input id="${id}" type="password" autocomplete="${ac}" maxlength="72" placeholder="${ph}" aria-describedby="${id}-er"><button type="button" data-olho="${id}">Mostrar</button></span>${err(id)}</label>`;
 
@@ -62,14 +54,14 @@ const Conta = (() => {
   /* ---------- telas ---------- */
   const T = {
     espera: () => '<h1>Abrindo sua conta</h1><p role="status">Só um instante.</p>',
-    cadastro: () => `<h1>Crie sua conta grátis</h1><p>Seus mapas ficam salvos na conta e abrem em qualquer aparelho. Já tem conta? <a href="#entrar">Entrar</a></p><form id="f-cadastro" novalidate>${campos('c-', {}, 1)}<p class="msg" role="alert"></p><button class="cta">Criar conta</button><p class="fine">Usamos seus dados para manter a conta e entender quem usa o site. Veja a <a href="#privacidade">privacidade</a>.</p></form>`,
+    cadastro: () => Textos.get('cadastro') === 'fechado' ? '<h1>Cadastro fechado</h1><p>Não estamos criando contas novas no momento. Já tem conta? <a href="#entrar">Entrar</a></p>' : `<h1>Crie sua conta grátis</h1><p>Seus mapas ficam salvos na conta e abrem em qualquer aparelho. Já tem conta? <a href="#entrar">Entrar</a></p><form id="f-cadastro" novalidate>${campos('c-', {}, 1)}<p class="msg" role="alert"></p><button class="cta">Criar conta</button><p class="fine">Usamos seus dados para manter a conta e entender quem usa o site. Veja a <a href="#privacidade">privacidade</a>.</p></form>`,
     entrar: () => `<h1>Entrar</h1><p>Ainda não tem conta? <a href="#cadastro">Criar conta grátis</a></p><form id="f-entrar" class="curto" novalidate>${inp('e-email', 'E-mail', 'type="email" autocomplete="username" inputmode="email" autocapitalize="none"')}${senha('e-senha', 'Senha', 'current-password')}<p class="msg" role="alert"></p><button class="cta">Entrar</button><a href="#recuperar">Esqueci a senha</a></form>`,
-    recuperar: () => `<h1>Recuperar senha</h1><p>Enviamos um código para o seu e-mail. Com ele você cria outra senha.</p><form id="f-recuperar" class="curto" novalidate>${inp('r-email', 'E-mail da conta', 'type="email" autocomplete="username" inputmode="email" autocapitalize="none"')}<p class="msg" role="alert"></p><button class="cta">Enviar código</button><a href="#entrar">Voltar</a></form>`,
+    recuperar: () => `<h1>Recuperar senha</h1><p>Enviamos um código para o seu e-mail. Com ele você cria outra senha.</p><form id="f-recuperar" class="curto" novalidate>${inp('r-email', 'E-mail da conta', 'type="email" autocomplete="username" inputmode="email" autocapitalize="none"')}<p class="msg" role="alert"></p><button class="cta">Enviar código</button><button type="button" id="b-tenho">Já tenho um código</button><a href="#entrar">Voltar</a></form>`,
     codigo: () => espera.tipo === 'recovery' ? `<h1>Crie outra senha</h1><p>Se <b>${esc(espera.email)}</b> tiver conta, o código chega em alguns minutos. Se não achar, olhe no spam.</p><form id="f-troca" class="curto" novalidate>${inp('k-codigo', 'Código do e-mail', 'inputmode="numeric" autocomplete="one-time-code" maxlength="12"')}${senha('k-senha', 'Nova senha', 'new-password', '8 caracteres ou mais')}<p class="msg" role="alert"></p><button class="cta">Salvar senha</button><button type="button" id="b-reenviar">Enviar outro código</button><a href="#entrar">Voltar</a></form>`
       : `<h1>Confirme seu e-mail</h1><p>Enviamos um código para <b>${esc(espera.email)}</b>. Se não achar, olhe no spam.</p><form id="f-confirma" class="curto" novalidate>${inp('k-codigo', 'Código do e-mail', 'inputmode="numeric" autocomplete="one-time-code" maxlength="12"')}<p class="msg" role="alert"></p><button class="cta">Confirmar e entrar</button><button type="button" id="b-reenviar">Enviar outro código</button><a href="#cadastro">O e-mail está errado</a></form>`,
     'nova-senha': () => `<h1>Crie outra senha</h1><form id="f-nova" class="curto" novalidate>${senha('n-senha', 'Nova senha', 'new-password', '8 caracteres ou mais')}<p class="msg" role="alert"></p><button class="cta">Salvar senha</button></form>`,
     conta: () => perfil ? `<h1>Minha conta</h1><p>${esc(user.email)}</p><div class="btns"><a class="cta" href="#editor">Abrir meus mapas</a><button type="button" id="b-sair">Sair</button></div><h2>Meus dados</h2><form id="f-perfil" novalidate>${campos('p-', perfil)}<p class="msg" role="alert"></p><button class="cta">Salvar dados</button></form><h2>Trocar senha</h2><form id="f-senha" class="curto" novalidate>${senha('s-atual', 'Senha atual', 'current-password')}${senha('s-senha', 'Nova senha', 'new-password', '8 caracteres ou mais')}<p class="msg" role="alert"></p><button class="cta">Trocar senha</button></form><h2>Excluir conta</h2><p>Apaga seus dados e todos os seus mapas. Não dá para desfazer.</p><button type="button" id="b-excluir">Excluir minha conta</button><p class="msg" id="m-excluir" role="alert"></p>` : `<h1>Minha conta</h1><p>Não foi possível carregar seus dados agora.</p><div class="btns"><button type="button" id="b-tentar" class="cta">Tentar de novo</button><button type="button" id="b-sair">Sair</button></div>`,
-    privacidade: () => `<h1>Privacidade</h1><div class="txt"><p>O Mapa de Palco Online é uma ferramenta da Casa do Roadie. Esta página diz o que guardamos e para quê.</p><h2>O que guardamos</h2><p>As respostas do cadastro (nome, nascimento, cidade, estado, mercado, profissão, e-mail, WhatsApp e como conheceu o site), sua senha em forma cifrada e os mapas que você cria.</p><h2>Para que usamos</h2><p>Para manter sua conta, salvar seus mapas e entender o perfil de quem usa o site. Só enviamos atualizações e mensagens se você marcar a autorização, que é opcional e pode ser retirada quando quiser em Minha conta.</p><h2>Onde fica</h2><p>Em um banco de dados na nuvem, no serviço Supabase. Cada pessoa só acessa os próprios mapas. A equipe da Casa do Roadie que administra o site tem acesso ao cadastro. Uma cópia dos mapas fica no navegador enquanto você está com a conta aberta.</p><h2>Seus direitos</h2><p>Você pode ver, corrigir e apagar seus dados em Minha conta. Excluir a conta apaga o cadastro e os mapas do banco do site.</p>${cfg.contato ? `<p>Para outros pedidos sobre seus dados, escreva para <a href="mailto:${esc(cfg.contato)}">${esc(cfg.contato)}</a>.</p>` : ''}</div>`,
+    privacidade: () => `<h1>Privacidade</h1><div class="txt">${Textos.html(Textos.get('privacidade'))}</div>`,
   };
   const VIEWS = Object.keys(T); let shown = '';
   // O que mostrar para um endereço (#cadastro, #conta...). null: não é uma tela de conta.
@@ -81,13 +73,19 @@ const Conta = (() => {
   function desenha(v, force) { if (v === shown && !force) return; shown = v; $('#cbox').innerHTML = T[v](); document.body.dataset.conta = v; if (v === 'conta' && perfil) cidades('p-'); const f = v === 'entrar' && $('#e-email'); if (f && matchMedia('(pointer:fine)').matches) f.focus(); scrollTo(0, 0); }
   let CID = null; async function cidades(p) { const uf = $(`#${p}uf`)?.value; if (!uf) return; CID ??= new Promise(ok => { const q = document.createElement('script'); q.src = 'js/cidades.js'; q.onload = () => ok(window.MPO_CIDADES || {}); q.onerror = () => { CID = null; ok({}); }; document.head.append(q); }); const a = (await CID)[uf] || [], el = $(`#${p}cids`); if (el && $(`#${p}uf`).value === uf) el.innerHTML = a.map(q => `<option value="${esc(q)}">`).join(''); }
 
-  const ERR = { invalid_credentials: 'E-mail ou senha não conferem.', user_already_exists: 'Este e-mail já tem conta. Use Entrar.', email_exists: 'Este e-mail já tem conta. Use Entrar.', email_not_confirmed: 'Confirme o e-mail para entrar.', otp_expired: 'Código errado ou vencido. Confira ou peça outro.', outra_conta: 'Outra conta foi aberta neste navegador. Recarregue a página.', weak_password: 'Escolha uma senha mais forte.', same_password: 'Use uma senha diferente da atual.', over_email_send_rate_limit: 'Muitos envios de e-mail agora. Tente mais tarde.', over_request_rate_limit: 'Muitas tentativas. Espere um pouco.', email_address_not_authorized: 'O envio de e-mails do site ainda não está ligado. Fale com a Casa do Roadie.', email_address_invalid: 'Confira o e-mail.', signup_disabled: 'O cadastro está fechado no momento.' };
+  const ERR = { invalid_credentials: 'E-mail ou senha não conferem.', user_already_exists: 'Este e-mail já tem conta. Use Entrar.', email_exists: 'Este e-mail já tem conta. Use Entrar.', email_not_confirmed: 'Confirme o e-mail para entrar.', otp_expired: 'Código errado ou vencido. Confira ou peça outro.', outra_conta: 'Outra conta foi aberta neste navegador. Recarregue a página.', weak_password: 'Escolha uma senha mais forte.', same_password: 'Use uma senha diferente da atual.', over_email_send_rate_limit: 'Muitos envios de e-mail agora. Tente mais tarde.', over_request_rate_limit: 'Muitas tentativas. Espere um pouco.', email_address_not_authorized: 'O envio de e-mails do site ainda não está ligado. Fale com a Casa do Roadie.', email_address_invalid: 'Confira o e-mail.', user_banned: 'Esta conta está bloqueada. Fale com a Casa do Roadie.', insufficient_aal: 'Falta o código do aplicativo autenticador.', mfa_verification_failed: 'O código do aplicativo autenticador não confere.', signup_disabled: 'O cadastro está fechado no momento.' };
   const dizer = e => ERR[e.code] || (e.name === 'AuthRetryableFetchError' || /fetch|network|load failed/i.test(e.message || '') ? 'Sem conexão. Confira a internet e tente de novo.' : 'Não deu certo. Tente de novo em instantes.');
   // Garante que a conta aberta nesta tela ainda é a deste navegador (outra pessoa pode ter entrado em outra aba)
   async function confere() { const { data, error } = await sb.auth.getSession(); if (error) throw error; const s = data.session; if (!user || !s || s.user.id !== user.id) throw { code: 'outra_conta' }; }
   const codigo = () => $('#k-codigo').value.replace(/\D/g, '');
   // Grava a senha e desconecta os outros aparelhos
-  async function trocaSenha(pass) { const { error } = await sb.auth.updateUser({ password: pass }); if (error) throw error; await sb.auth.signOut({ scope: 'others' }).catch(() => { }); }
+  async function trocaSenha(pass) {
+    let { error } = await sb.auth.updateUser({ password: pass });
+    if (error && error.code === 'insufficient_aal') { // só quem usa o painel tem código do celular
+      const { data } = await sb.auth.mfa.listFactors(), f = data && data.totp[0], code = f && prompt('Digite o código do aplicativo autenticador'); if (!code) throw error;
+      const r = await sb.auth.mfa.challengeAndVerify({ factorId: f.id, code: code.replace(/\D/g, '') }); if (r.error) throw r.error; ({ error } = await sb.auth.updateUser({ password: pass }));
+    }
+    if (error) throw error; await sb.auth.signOut({ scope: 'others' }).catch(() => { }); }
   // true: falta criar a senha. 'indo': código aceito, senha sendo gravada; a conta só abre depois.
   const marca = v => { recovering = v; try { v ? sessionStorage.setItem('mpo-nova-senha', '1') : sessionStorage.removeItem('mpo-nova-senha'); } catch (e) { } };
   async function comCodigo(type, pass, depois) {
@@ -133,6 +131,7 @@ const Conta = (() => {
       if (b.dataset.olho) { const i = $('#' + b.dataset.olho), s = i.type === 'password'; i.type = s ? 'text' : 'password'; b.textContent = s ? 'Ocultar' : 'Mostrar'; }
       if (b.id === 'b-tentar') { await lerPerfil(); desenha('conta', 1); }
       if (b.id === 'b-sair') sair();
+      if (b.id === 'b-tenho') { const email = $('#r-email').value.trim().toLowerCase(); if (!mostra('r-', { email: email ? '' : 'Informe o e-mail.' }, ['email'])) { espera = { tipo: 'recovery', email }; H.go('codigo'); } }
       if (b.id === 'b-reenviar' && espera) { const m = el.querySelector('.msg'); b.disabled = true; const { error } = espera.tipo === 'recovery' ? await sb.auth.resetPasswordForEmail(espera.email) : await sb.auth.resend({ type: 'signup', email: espera.email }); m.textContent = error ? dizer(error) : 'Enviamos outro código. Use o mais recente.'; m.classList.toggle('ok', !error); setTimeout(() => b.disabled = false, error ? 5000 : 60000); }
       if (b.id === 'b-excluir') { if (Date.now() - arm > 8000) { arm = Date.now(); b.textContent = 'Toque de novo para confirmar'; setTimeout(() => { if (b.isConnected) b.textContent = 'Excluir minha conta'; }, 8000); return; } b.disabled = true; const { error } = await confere().then(() => sb.rpc('excluir_conta')).catch(e => ({ error: e })); if (error) { b.disabled = false; $('#m-excluir').textContent = dizer(error); return; } const id = user.id; saiu(); H.limpar(id); await sb.auth.signOut({ scope: 'local' }).catch(() => { }); H.toast('Conta excluída'); }
     });
@@ -152,6 +151,8 @@ const Conta = (() => {
   const agenda = ms => { clearTimeout(timer); timer = setTimeout(sync, ms); };
   function touch(id) { if (!user) return; const M = H.store().meta; (M[id] ??= { rev: 0, dirty: 0 }).dirty++; st('Salvando…'); agenda(1200); }
   function apagou(id) { if (!user) return; const S = H.store(), m = S.meta[id]; delete S.meta[id]; if (m) S.dels.push(id); st('Salvando…'); agenda(300); }
+  // Conta bloqueada ou desconectada pelo painel: sai. Sem internet, fica como está.
+  async function valida() { const { error } = await sb.auth.refreshSession(); if (!error) return true; if (error.name !== 'AuthRetryableFetchError') await sb.auth.signOut({ scope: 'local' }).catch(() => { }); return false; }
   const sync = () => fila = fila.then(rodada, rodada);
   async function rodada() {
     if (!user) return; const dono = user.id, S = H.store(), meu = () => user && user.id === dono; clearTimeout(timer);
@@ -166,14 +167,15 @@ const Conta = (() => {
         if (rev === -1) { const r = ok(await sb.from('mapas').select('dados,rev').eq('user_id', dono).eq('id', id).maybeSingle()); if (!meu()) return; if (!r) { if (!await mesma()) return; m.rev = 0; continue; } H.conflito(id, r.dados); S.meta[id] = { rev: r.rev, dirty: 0 }; } else { m.rev = rev; m.dirty -= n; }
       }
       if (Date.now() - lastPull > 20000) {
-        const rem = ok(await sb.from('mapas').select('id,rev').eq('user_id', dono)); if (!await mesma()) return; const R = new Map(rem.map(q => [q.id, q.rev])), sujo = id => S.meta[id]?.dirty || S.dels.includes(id), novos = rem.filter(q => !sujo(q.id) && (!S.list[q.id] || S.meta[q.id]?.rev !== q.rev)).map(q => q.id), muda = [];
+        const rem = ok(await sb.from('mapas').select('id,rev').eq('user_id', dono)); if (!await mesma()) return; const R = new Map(rem.map(q => [q.id, q.rev])), sujo = id => S.meta[id]?.dirty || S.dels.includes(id), tinha = !rem.length && Object.values(S.meta).some(m => m.rev), novos = rem.filter(q => !sujo(q.id) && (!S.list[q.id] || S.meta[q.id]?.rev !== q.rev)).map(q => q.id), muda = [];
         for (let i = 0; i < novos.length; i += 40) for (const q of ok(await sb.from('mapas').select('id,dados,rev').eq('user_id', dono).in('id', novos.slice(i, i + 40)))) { if (!meu()) return; if (sujo(q.id)) continue; if (H.recebe(q.id, q.dados)) { S.meta[q.id] = { rev: q.rev, dirty: 0 }; muda.push(q.id); } }
+        if (tinha && !await valida()) return;
         for (const id of Object.keys(S.list)) if (!R.has(id) && S.meta[id]?.rev && !sujo(id)) { delete S.list[id]; delete S.meta[id]; muda.push(id); }
         lastPull = Date.now(); if (muda.length) H.mudou(muda);
       }
       H.grava(); if (pend(S)) agenda(800); else st('Salvo na sua conta');
     } catch (e) {
-      if (!meu()) return; console.error(e); H.grava(); if (e.code === 'P0001') return st(e.message); if (e.code === '23514') return st('Mapa grande demais para salvar na conta'); st(pend(S) ? 'Sem conexão: salvo neste aparelho' : 'Sem conexão com a conta'); agenda(15000);
+      if (!meu()) return; console.error(e); H.grava(); if (e.code === 'P0001') return st(e.message); if (e.code === '42501') { st('Conta sem acesso'); valida(); return; } if (e.code === '23514') return st('Mapa grande demais para salvar na conta'); st(pend(S) ? 'Sem conexão: salvo neste aparelho' : 'Sem conexão com a conta'); agenda(15000);
     }
   }
 
@@ -191,6 +193,7 @@ const Conta = (() => {
       if (s && s.user) { const q = entrou(s.user); if (ev === 'SIGNED_IN' || !chegou) chegou = q; } else if (user) { H.toast('Sua sessão terminou. Entre de novo.'); saiu(); }
       if (!s) { const era = known; known = true; if (!era) H.rota(); }
     }, 0));
+    addEventListener('textos', () => { if (shown === 'privacidade' || shown === 'cadastro' && !($('#c-nome') || {}).value) desenha(shown, 1); });
     addEventListener('online', () => user && sync()); document.addEventListener('visibilitychange', () => { if (user) sync(); });
     addEventListener('beforeunload', e => { if (user && pend(H.store())) { sync(); e.preventDefault(); } });
   }
